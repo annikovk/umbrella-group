@@ -347,7 +347,7 @@ function ug_get_posts_by_ids(array $ids, string $post_type = 'post'): array
  * Плитки архива акций /akcii/ (бывш. template-parts/akcii/archive-2-col.php).
  *
  * Срок «До ДД.ММ.ГГГГ» — ug_akcii_deadline($id): «Действует до» записи или
- * первое число следующего месяца.
+ * первое число следующего месяца. Истёкшие акции (ug_akcii_is_active) не выводятся.
  * Ветка «+12 месяцев» для акции 26853 в старом коде не срабатывала никогда:
  * сравнивался объект WP_Post с числом ($post == 26853 → false и PHP Notice),
  * поэтому её нет и здесь — вывод тот же.
@@ -357,7 +357,7 @@ function umbrella_draw_akcii_tiles($posts)
     echo '<div style="padding-top:48px" id="tiles">';
     $tile = "";
 
-    foreach ($posts as $post) {
+    foreach (ug_akcii_only_active($posts) as $post) {
         $date = "До " . ug_akcii_deadline((int) $post->ID);
 
         $date_and_tag = '<div class="case-item-date-and-tag">' . $date . '</div>';
@@ -399,10 +399,18 @@ function ug_draw_similar_posts(string $post_type = 'post'): void
         'orderby' => 'date',
         'exclude' => $is_akcii ? get_post()->ID : '',
         'include' => '',
-        'numberposts' => 2,
+        // у акций берём все и отсекаем истёкшие, затем две первые
+        'numberposts' => $is_akcii ? -1 : 2,
         'category' => '',
         'post_type' => $post_type,
     );
+    $posts = get_posts($args);
+    if ($is_akcii) {
+        $posts = array_slice(ug_akcii_only_active($posts), 0, 2);
+        if (!$posts) {
+            return; // других идущих акций нет — без пустого «Другие акции»
+        }
+    }
     ?>
 <div class="large-12 col">
     <?php if ($is_akcii) : ?>
@@ -417,7 +425,7 @@ function ug_draw_similar_posts(string $post_type = 'post'): void
         <a style="text-decoration: underline;" href="/about/cases/"> Посмотреть все</a></p>
     <?php endif; ?>
     <?php
-    umbrella_draw_tiles(get_posts($args), 'blogposts');
+    umbrella_draw_tiles($posts, 'blogposts');
     ?>
 </div>
 <?php

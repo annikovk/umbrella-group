@@ -11,7 +11,9 @@
  *  - ug_request_path()             — путь текущего запроса без query string;
  *  - ug_render()                   — шаблон template-parts/blocks/<имя>.php в строку;
  *  - ug_eager_img()                — <img> первого экрана мимо lazy-load Flatsome;
- *  - ug_prime_thumbnails()         — миниатюры списка записей одним запросом.
+ *  - ug_prime_thumbnails()         — миниатюры списка записей одним запросом;
+ *  - ug_akcii_deadline()           — срок акции «до ДД.ММ.ГГГГ»;
+ *  - ug_akcii_is_active()          — акция не истекла (ug_akcii_only_active() — для списка).
  */
 
 declare(strict_types=1);
@@ -62,14 +64,53 @@ function ug_akcii_deadline(?int $post_id = null, string $format = 'd.m.Y'): stri
 function ug_akcii_deadline_date(?int $post_id = null): DateTimeImmutable
 {
     $tz = wp_timezone();
-    if ($post_id) {
-        $until = trim((string) get_post_meta($post_id, 'akcii_until', true));
-        $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', $until) ? DateTimeImmutable::createFromFormat('!Y-m-d', $until, $tz) : false;
-        if ($date && $date->format('Y-m-d') === $until) {
-            return $date;
-        }
+    $until = $post_id ? ug_akcii_until($post_id) : null;
+    if ($until !== null) {
+        return DateTimeImmutable::createFromFormat('!Y-m-d', $until, $tz);
     }
     return new DateTimeImmutable('first day of next month midnight', $tz);
+}
+
+/**
+ * Своя дата окончания акции (мета akcii_until, Y-m-d) или null, если её нет
+ * или она некорректна (тогда у акции общий ежемесячный срок).
+ */
+function ug_akcii_until(int $post_id): ?string
+{
+    $until = trim((string) get_post_meta($post_id, 'akcii_until', true));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $until)) {
+        return null;
+    }
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $until, wp_timezone());
+    return $date && $date->format('Y-m-d') === $until ? $until : null;
+}
+
+/**
+ * Акция ещё идёт: своей даты «Действует до» нет (срок продлевается
+ * ежемесячно, как у 9897) или сегодня по времени сайта не позже неё —
+ * последний день включительно, со следующего дня акция снята.
+ *
+ * Истёкшая акция только не выводится в списках и блоках (карточки /akcii/,
+ * плитки, «Другие акции», [akciya_block], плашка в прайсе, поиск по сайту);
+ * статус записи не меняется, её страница открывается — продлили дату, и
+ * акция сразу вернулась везде.
+ */
+function ug_akcii_is_active(int $post_id): bool
+{
+    $until = ug_akcii_until($post_id);
+    return $until === null || wp_date('Y-m-d') <= $until;
+}
+
+/**
+ * Только идущие акции из списка записей (WP_Post или ID), ключи по порядку.
+ * Записи других типов проходят как есть.
+ */
+function ug_akcii_only_active(array $posts): array
+{
+    return array_values(array_filter($posts, static function ($post): bool {
+        $post = get_post($post);
+        return $post instanceof WP_Post && ($post->post_type !== 'akcii' || ug_akcii_is_active((int) $post->ID));
+    }));
 }
 
 /** Путь текущего запроса без query string («/services/licensing/»). */

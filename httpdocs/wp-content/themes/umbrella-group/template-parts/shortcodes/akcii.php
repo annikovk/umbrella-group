@@ -7,6 +7,10 @@ function akciya_block_shortcode($atts)
     } else {
         return "Пожалуйста, укажите ID записи акции";
     }
+    // истёкшая акция (прошла «Действует до», ug_akcii_is_active) — блока нет
+    if ($post instanceof WP_Post && $post->post_type === 'akcii' && !ug_akcii_is_active((int) $post->ID)) {
+        return '';
+    }
     if (isset($atts['type']) && ($atts['type']=='full' || $atts['type']=='half'|| $atts['type']=="prices")) {
         $type = $atts['type'];
     } else {

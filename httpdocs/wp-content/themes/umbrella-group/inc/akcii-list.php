@@ -16,7 +16,10 @@
  *  - картинка — изображение записи; если его нет, а у акции свой первый
  *    экран [akciya_buh_hero] — иллюстрация этого экрана.
  *
- * Выводятся все опубликованные акции одной страницей (без пагинации).
+ * Выводятся все опубликованные акции одной страницей (без пагинации), кроме
+ * истёкших (ug_akcii_is_active(): прошла своя дата akcii_until) — их нет ни в
+ * карточках, ни в фильтре направлений, ни в поиске по сайту; статус записи
+ * при этом не меняется.
  */
 
 declare(strict_types=1);
@@ -34,6 +37,20 @@ add_action('pre_get_posts', static function (WP_Query $q): void {
         $q->set('posts_per_page', -1);
     }
 });
+
+// Поиск по сайту (/?s=) — без истёкших акций. Та же проверка, что в
+// ug_akcii_until()/ug_akcii_is_active(): своя дата Y-m-d, и сегодня позже неё.
+add_filter('posts_where', static function (string $where, WP_Query $q): string {
+    if (is_admin() || !$q->is_main_query() || !$q->is_search()) {
+        return $where;
+    }
+    global $wpdb;
+    return $where . $wpdb->prepare(
+        " AND {$wpdb->posts}.ID NOT IN (SELECT pm.post_id FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} pa ON pa.ID = pm.post_id"
+        . " WHERE pa.post_type = 'akcii' AND pm.meta_key = 'akcii_until' AND pm.meta_value REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' AND pm.meta_value < %s)",
+        wp_date('Y-m-d')
+    );
+}, 10, 2);
 
 add_action('wp', static function (): void {
     if (ug_is_akcii_list()) {
@@ -80,14 +97,15 @@ function ug_akcii_card_image(WP_Post $post): string
 }
 
 /**
- * Данные карточек: опубликованные акции из основного запроса архива.
+ * Данные карточек: идущие акции из основного запроса архива (истёкшие —
+ * мимо, поэтому и направление, где не осталось акций, из фильтра пропадает).
  *
  * @return list<array{id:int,title:string,title_html:string,excerpt:string,branch:string,end:string,end_label:string,date:string,url:string,image:string}>
  */
 function ug_akcii_cards(array $posts): array
 {
     $cards = [];
-    foreach ($posts as $post) {
+    foreach (ug_akcii_only_active($posts) as $post) {
         $branch = trim((string) get_post_meta($post->ID, 'akcii_branch', true));
         if ($branch === '-') {
             $branch = '';

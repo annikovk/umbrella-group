@@ -411,7 +411,9 @@ function ug_price_render_dir(array $d, bool $active): string
     $lead  = $d['lead'] !== '' ? '<p class="ugp-dir__lead">' . esc_html($d['lead']) . '</p>' : '';
 
     $promo = '';
-    if ($d['promo'] && $d['promo']['title'] !== '') {
+    // плашка акции пропадает вместе с истёкшей акцией (ug_akcii_is_active)
+    if ($d['promo'] && $d['promo']['title'] !== ''
+        && !($d['promo']['akciya'] && function_exists('ug_akcii_is_active') && !ug_akcii_is_active((int) $d['promo']['akciya']))) {
         $p    = $d['promo'];
         $link = '';
         $date = '';
