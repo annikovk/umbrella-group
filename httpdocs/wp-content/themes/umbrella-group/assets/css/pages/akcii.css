@@ -1,0 +1,756 @@
+/* Акции /akcii/ — шаблон archive-akcii.php, данные inc/akcii-list.php,
+   JS assets/js/pages/akcii.js. Подключается только на архиве акций. */
+
+.uga {
+    --uga-red: #ec1c23;
+    --uga-red-dark: #c9151b;
+    --uga-ink: #1a1a1a;
+    --uga-grey: #666;
+    --uga-line: #e6e6e6;
+    --uga-pink: #fdecec;
+    color: var(--uga-ink);
+    padding-bottom: 72px;
+}
+
+.uga a {
+    color: inherit;
+}
+
+.uga p,
+.uga h1,
+.uga h2,
+.uga h3 {
+    margin: 0;
+}
+
+.uga__inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 15px;
+}
+
+.uga-arr {
+    display: inline-block;
+    margin-left: 8px;
+    transition: transform .2s;
+}
+
+a:hover > .uga-arr {
+    transform: translateX(3px);
+}
+
+/* ── Первый экран: крошки, заголовок, поиск, дуга ────────────────────────── */
+
+.uga-hero {
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--uga-line);
+}
+
+.uga-hero::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    right: -360px;
+    width: 1000px;
+    height: 1000px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(236, 28, 35, .22);
+    background: radial-gradient(circle at 30% 30%, rgba(236, 28, 35, .035), rgba(236, 28, 35, 0) 60%);
+    pointer-events: none;
+}
+
+.uga-hero .uga__inner {
+    position: relative;
+    padding-top: 30px;
+    padding-bottom: 46px;
+}
+
+.uga-crumbs {
+    margin-bottom: 34px;
+    font-size: 14px;
+    color: #555;
+}
+
+.uga-crumbs a:hover {
+    color: var(--uga-red);
+}
+
+.uga-crumbs span {
+    font-weight: 400;
+}
+
+.uga-crumbs__sep {
+    margin: 0 8px;
+    color: #999;
+}
+
+.uga-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+}
+
+.uga-head__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.uga .uga-head__title {
+    margin: 0 0 10px;
+    font-family: "PT Serif", serif;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1.12;
+    color: var(--uga-ink);
+}
+
+.uga .uga-head__lead {
+    font-size: 20px;
+    line-height: 1.45;
+    color: #555;
+}
+
+.uga-search {
+    position: relative;
+    flex: 0 0 300px;
+    margin: 0 0 4px;
+}
+
+.uga-search .uga-search__input {
+    width: 100%;
+    height: 48px;
+    margin: 0;
+    padding: 0 44px 0 48px;
+    border: 1px solid #cfcfcf;
+    border-radius: 6px;
+    background: #fff;
+    box-shadow: none;
+    font-size: 15px;
+    color: var(--uga-ink);
+    transition: border-color .2s;
+}
+
+.uga-search .uga-search__input::placeholder {
+    color: #8a8a8a;
+    opacity: 1;
+}
+
+.uga-search .uga-search__input:focus {
+    border-color: var(--uga-red);
+    box-shadow: none;
+    outline: none;
+}
+
+.uga-search .uga-search__input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.uga-search__ic {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 48px;
+    height: 48px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10.5' cy='10.5' r='6.5'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") center / 20px no-repeat;
+    pointer-events: none;
+}
+
+.uga-search .uga-search__clear {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 44px;
+    height: 48px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6 6 18'/%3E%3C/svg%3E") center / 16px no-repeat;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+.uga-search .uga-search__clear[hidden] {
+    display: none;
+}
+
+/* Без JS поиск по странице не работает — прячем поле, сортировку тоже. */
+.uga:not(.is-js) .uga-search,
+.uga:not(.is-js) .uga-sort {
+    display: none;
+}
+
+/* ── Две колонки ─────────────────────────────────────────────────────────── */
+
+.uga-layout {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    column-gap: 56px;
+    align-items: start;
+    padding-top: 48px;
+}
+
+.uga .uga-nav__title,
+.uga .uga-main__title {
+    font-family: "PT Serif", serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--uga-ink);
+}
+
+.uga .uga-nav__title {
+    margin-bottom: 28px;
+}
+
+.uga .uga-nav__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.uga .uga-nav__list li {
+    margin: 0 0 6px;
+}
+
+.uga .uga-nav__item {
+    display: block;
+    width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 12px 14px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-align: left;
+    text-transform: none;
+    color: var(--uga-ink);
+    cursor: pointer;
+    transition: background-color .2s, color .2s;
+}
+
+.uga .uga-nav__item:hover {
+    color: var(--uga-red);
+}
+
+.uga .uga-nav__item.is-active {
+    background: var(--uga-pink);
+    color: var(--uga-red);
+}
+
+.uga-help {
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 1px solid var(--uga-line);
+}
+
+.uga .uga-help__text {
+    margin-bottom: 10px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.uga .uga-help__link {
+    font-size: 18px;
+    color: var(--uga-red);
+}
+
+.uga .uga-help__link:hover {
+    color: var(--uga-red-dark);
+}
+
+/* ── Карточки ────────────────────────────────────────────────────────────── */
+
+.uga-main__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+}
+
+.uga .uga-sort {
+    flex: 0 0 auto;
+    width: 282px;
+    height: 42px;
+    margin: 0;
+    padding: 0 40px 0 16px;
+    border: 1px solid #cfcfcf;
+    border-radius: 6px;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center / 18px no-repeat;
+    box-shadow: none;
+    font-size: 15px;
+    color: var(--uga-ink);
+    -webkit-appearance: none;
+    appearance: none;
+    cursor: pointer;
+}
+
+.uga .uga-sort:focus {
+    border-color: var(--uga-red);
+    outline: none;
+}
+
+.uga-list {
+    display: grid;
+    gap: 22px;
+}
+
+.uga-card {
+    display: grid;
+    grid-template-columns: 214px minmax(0, 1fr) 224px;
+    align-items: center;
+    column-gap: 28px;
+    padding: 16px;
+    border: 1px solid #dcdcdc;
+    border-radius: 10px;
+    background: #fff;
+    transition: border-color .2s, box-shadow .2s;
+}
+
+.uga-card:hover {
+    border-color: #cfcfcf;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .06);
+}
+
+.uga-card[hidden] {
+    display: none;
+}
+
+.uga-card--noimg {
+    grid-template-columns: minmax(0, 1fr) 224px;
+    padding-left: 28px;
+}
+
+.uga-card__pic {
+    display: block;
+    align-self: stretch;
+    min-height: 160px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #f4f4f4;
+}
+
+.uga-card__pic picture {
+    display: contents;
+}
+
+.uga .uga-card__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 160px;
+    object-fit: cover;
+}
+
+.uga .uga-card__img--contain {
+    object-fit: contain;
+    padding: 8px;
+    background: #fff;
+}
+
+.uga-card__body {
+    min-width: 0;
+    padding: 6px 0;
+}
+
+.uga .uga-card__branch {
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: var(--uga-grey);
+}
+
+.uga .uga-card__title {
+    margin-bottom: 10px;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.32;
+    color: var(--uga-ink);
+}
+
+.uga .uga-card__title a:hover {
+    color: var(--uga-red);
+}
+
+.uga .uga-card__accent {
+    color: var(--uga-red);
+    white-space: nowrap;
+}
+
+.uga .uga-card__text {
+    display: -webkit-box;
+    margin-bottom: 14px;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--uga-grey);
+}
+
+.uga .uga-card__date {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    color: #444;
+}
+
+.uga-card__cal {
+    flex: 0 0 auto;
+    color: #555;
+}
+
+.uga-card__go {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    padding: 8px 0 8px 28px;
+    border-left: 1px solid var(--uga-line);
+}
+
+.uga .uga-card__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 174px;
+    height: 44px;
+    padding: 0 20px;
+    border: 1.5px solid var(--uga-red);
+    border-radius: 6px;
+    font-size: 17px;
+    color: var(--uga-red);
+    white-space: nowrap;
+    transition: background-color .2s, color .2s;
+}
+
+.uga .uga-card__btn:hover {
+    background: var(--uga-red);
+    color: #fff;
+}
+
+.uga .uga-empty {
+    padding: 28px;
+    border: 1px dashed #d4d4d4;
+    border-radius: 10px;
+    font-size: 16px;
+    color: var(--uga-grey);
+}
+
+.uga .uga-empty a {
+    color: var(--uga-red);
+}
+
+.uga .uga-empty[hidden] {
+    display: none;
+}
+
+.uga .uga-note {
+    margin-top: 32px;
+    font-size: 17px;
+    color: var(--uga-grey);
+}
+
+/* ── Плашка «Уточните условия» ───────────────────────────────────────────── */
+
+.uga-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 48px;
+    margin-top: 80px;
+    padding: 34px 44px;
+    border-radius: 12px;
+    background: #f1f1f1;
+}
+
+.uga-cta__text {
+    flex: 1;
+    min-width: 0;
+}
+
+.uga .uga-cta__title {
+    margin-bottom: 8px;
+    font-family: "PT Serif", serif;
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--uga-ink);
+}
+
+.uga .uga-cta__lead {
+    font-size: 19px;
+    line-height: 1.45;
+    color: #555;
+}
+
+.uga-cta__contacts {
+    flex: 0 0 auto;
+    padding: 10px 0 10px 56px;
+    border-left: 1px solid #d2d2d2;
+}
+
+.uga .uga-cta__tel {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+    font-size: 25px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.uga-cta__ic {
+    flex: 0 0 auto;
+    color: var(--uga-red);
+}
+
+.uga .uga-cta__link {
+    font-size: 18px;
+    color: var(--uga-red);
+}
+
+.uga .uga-cta__link:hover {
+    color: var(--uga-red-dark);
+}
+
+@media (min-width: 1240px) {
+    .uga .uga-head__title {
+        white-space: nowrap;
+    }
+}
+
+/* ── Планшет ─────────────────────────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+    .uga .uga-head__title {
+        font-size: 40px;
+    }
+
+    .uga-layout {
+        grid-template-columns: 200px minmax(0, 1fr);
+        column-gap: 36px;
+    }
+
+    .uga-card {
+        grid-template-columns: 180px minmax(0, 1fr);
+        row-gap: 14px;
+    }
+
+    .uga-card--noimg {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .uga-card__go {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+        padding: 14px 0 0;
+        border-left: 0;
+        border-top: 1px solid var(--uga-line);
+    }
+}
+
+/* ── Телефон ─────────────────────────────────────────────────────────────── */
+
+@media (max-width: 849px) {
+    .uga {
+        padding-bottom: 48px;
+    }
+
+    .uga-hero::before {
+        top: 40px;
+        right: -520px;
+        width: 760px;
+        height: 760px;
+    }
+
+    .uga-hero .uga__inner {
+        padding-top: 18px;
+        padding-bottom: 28px;
+    }
+
+    .uga-crumbs {
+        margin-bottom: 18px;
+    }
+
+    .uga-head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 22px;
+    }
+
+    .uga .uga-head__title {
+        font-size: 32px;
+    }
+
+    .uga .uga-head__lead {
+        font-size: 17px;
+    }
+
+    .uga-search {
+        flex: 0 0 auto;
+    }
+
+    /* aside раскладывается: направления сверху, «Задать вопрос» под карточками */
+    .uga-layout {
+        display: flex;
+        flex-direction: column;
+        padding-top: 28px;
+    }
+
+    .uga-side {
+        display: contents;
+    }
+
+    .uga-nav {
+        order: 1;
+    }
+
+    .uga-main {
+        order: 2;
+    }
+
+    .uga-help {
+        order: 3;
+    }
+
+    .uga .uga-nav__title {
+        display: none;
+    }
+
+    /* направления — горизонтальная лента чипов */
+    .uga .uga-nav__list {
+        display: flex;
+        gap: 8px;
+        margin: 0 -15px;
+        padding: 0 15px 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    .uga .uga-nav__list::-webkit-scrollbar {
+        display: none;
+    }
+
+    .uga .uga-nav__list li {
+        flex: 0 0 auto;
+        margin: 0;
+    }
+
+    .uga .uga-nav__item {
+        width: auto;
+        padding: 9px 14px;
+        border: 1px solid var(--uga-line);
+        font-size: 15px;
+        white-space: nowrap;
+    }
+
+    .uga .uga-nav__item.is-active {
+        border-color: var(--uga-pink);
+    }
+
+    .uga-help {
+        margin-top: 28px;
+        padding-top: 24px;
+    }
+
+    .uga-main {
+        margin-top: 28px;
+    }
+
+    .uga-main__head {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .uga .uga-main__title {
+        font-size: 26px;
+    }
+
+    .uga .uga-sort {
+        width: 100%;
+    }
+
+    .uga-list {
+        gap: 16px;
+    }
+
+    .uga-card,
+    .uga-card--noimg {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 12px;
+    }
+
+    .uga-card__pic {
+        min-height: 0;
+        aspect-ratio: 16 / 9;
+    }
+
+    .uga .uga-card__img {
+        min-height: 0;
+    }
+
+    .uga-card__body {
+        padding: 0 4px;
+    }
+
+    .uga .uga-card__title {
+        font-size: 19px;
+    }
+
+    .uga .uga-card__text {
+        -webkit-line-clamp: 3;
+    }
+
+    .uga-card__go {
+        padding: 12px 4px 4px;
+    }
+
+    .uga .uga-card__btn {
+        width: 100%;
+    }
+
+    .uga .uga-note {
+        margin-top: 20px;
+        font-size: 15px;
+    }
+
+    .uga-cta {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 20px;
+        margin-top: 48px;
+        padding: 26px 20px;
+    }
+
+    .uga .uga-cta__title {
+        font-size: 26px;
+    }
+
+    .uga .uga-cta__lead {
+        font-size: 16px;
+    }
+
+    .uga-cta__contacts {
+        padding: 20px 0 0;
+        border-left: 0;
+        border-top: 1px solid #d2d2d2;
+    }
+
+    .uga .uga-cta__tel {
+        font-size: 22px;
+    }
+}

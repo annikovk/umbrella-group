@@ -38,6 +38,7 @@ require __DIR__ . '/cookie-notice.php';
 require __DIR__ . '/schema.php';
 require __DIR__ . '/blog.php';
 require __DIR__ . '/price.php';
+require __DIR__ . '/akcii-list.php';
 require __DIR__ . '/rekvizity.php';
 require __DIR__ . '/leadmagnet.php';
 require __DIR__ . '/post-service-cta.php';

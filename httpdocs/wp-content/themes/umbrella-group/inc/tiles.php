@@ -346,7 +346,8 @@ function ug_get_posts_by_ids(array $ids, string $post_type = 'post'): array
 /**
  * Плитки архива акций /akcii/ (бывш. template-parts/akcii/archive-2-col.php).
  *
- * Срок «До 01.ММ.ГГГГ» — первое число следующего месяца (ug_akcii_deadline()).
+ * Срок «До ДД.ММ.ГГГГ» — ug_akcii_deadline($id): «Действует до» записи или
+ * первое число следующего месяца.
  * Ветка «+12 месяцев» для акции 26853 в старом коде не срабатывала никогда:
  * сравнивался объект WP_Post с числом ($post == 26853 → false и PHP Notice),
  * поэтому её нет и здесь — вывод тот же.
@@ -357,7 +358,7 @@ function umbrella_draw_akcii_tiles($posts)
     $tile = "";
 
     foreach ($posts as $post) {
-        $date = "До " . ug_akcii_deadline();
+        $date = "До " . ug_akcii_deadline((int) $post->ID);
 
         $date_and_tag = '<div class="case-item-date-and-tag">' . $date . '</div>';
 

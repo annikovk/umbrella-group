@@ -417,7 +417,7 @@ function ug_price_render_dir(array $d, bool $active): string
         $date = '';
         if ($p['akciya'] && get_post_status($p['akciya']) === 'publish') {
             $link = '<a class="ugp-promo__link" href="' . esc_url(get_permalink($p['akciya'])) . '">Условия<span class="ugp-arr" aria-hidden="true">→</span></a>';
-            $date = function_exists('ug_akcii_deadline') ? ' <span class="ugp-promo__date">До ' . esc_html(ug_akcii_deadline()) . '</span>' : '';
+            $date = function_exists('ug_akcii_deadline') ? ' <span class="ugp-promo__date">До ' . esc_html(ug_akcii_deadline((int) $p['akciya'])) . '</span>' : '';
         }
         $promo = '<div class="ugp-promo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12"/><path d="M12 8c-1.5-3.5-5.5-4-5.5-1.5S10 8 12 8Zm0 0c1.5-3.5 5.5-4 5.5-1.5S14 8 12 8Z"/></svg>'
             . '<span class="ugp-promo__text"><b>' . esc_html($p['title']) . '</b> ' . esc_html($p['text']) . $date . '</span>' . $link . '</div>';

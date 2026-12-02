@@ -337,13 +337,16 @@ add_action('parse_request', static function (WP $wp): void {
 const UG_BRANCHES_SPECIALIST = ['-', 'Бухгалтерия', 'Аудит', 'Юридические услуги', 'Лицензирование', 'Регистрация и ликвидация', 'Сделки с недвижимостью'];
 const UG_BRANCHES_FEEDBACK   = ['-', 'Бухгалтерия', 'Аудит', 'Юридические услуги', 'Лицензирование', 'Регистрация', 'Ликвидация'];
 const UG_BRANCHES_FAQ        = ['-', 'Бухгалтерия', 'Аудит', 'Юридические услуги', 'Лицензирование', 'Регистрация и ликвидация', 'Интеллектуальные права'];
+// Акции (/akcii/, inc/akcii-list.php) — названия направлений как на /price/.
+const UG_BRANCHES_AKCII      = ['-', 'Аудит', 'Бухгалтерия', 'Лицензирование', 'Интеллектуальное право', 'Регистрация и ликвидация', 'Налоговое право', 'Юридические услуги'];
 const UG_YES_NO              = ['Нет', 'Да'];
 
 /**
  * Схема мета-боксов: тип => список боксов. Поле:
- *   type     — text | url | textarea | select (по умолчанию text);
+ *   type     — text | url | date | textarea | select (по умолчанию text);
  *   sanitize — text (sanitize_text_field) | url (esc_url_raw) | html (wp_kses_post)
- *              | lines (sanitize_textarea_field: текст по строкам, переводы строк целы);
+ *              | lines (sanitize_textarea_field: текст по строкам, переводы строк целы)
+ *              | date (Y-m-d или пусто, иначе не принимается);
  *              select проверяется по options. Где сейчас в БД лежит HTML или
  *              переводы строк (авторы с <br/>, описания), — html: wp_kses_post
  *              не меняет ни одного сохранённого значения (проверено по всем записям).
@@ -377,6 +380,11 @@ function ug_meta_box_schema(): array
                 'akcii_form_subheader' => ['label' => 'Подзаголовок формы'],
                 'akcii_form_button_text' => ['label' => 'Текст кнопки формы'],
                 'akcii_block_icon' => ['label' => 'Иконка блока'],
+                // Подпись и фильтр «Направления» на /akcii/ (inc/akcii-list.php)
+                'akcii_branch' => ['label' => 'Направление', 'type' => 'select', 'options' => UG_BRANCHES_AKCII],
+                // Свой срок акции вместо общего «1-е число следующего месяца» (ug_akcii_deadline)
+                'akcii_until' => ['label' => 'Действует до', 'type' => 'date', 'sanitize' => 'date',
+                    'description' => 'Пусто — до 1-го числа следующего месяца, как у всех акций.'],
             ]],
         ],
         'faq' => [
@@ -499,6 +507,15 @@ function ug_sanitize_meta_field(string $raw, array $field): ?string
         'url'  => esc_url_raw(trim($raw)),
         'html' => wp_kses_post($raw),
         'lines' => sanitize_textarea_field($raw),
+        // Y-m-d или пусто (поле очищено — общий срок)
+        'date' => (static function (string $v): ?string {
+            $v = trim($v);
+            if ($v === '') {
+                return '';
+            }
+            $d = DateTimeImmutable::createFromFormat('!Y-m-d', $v);
+            return $d && $d->format('Y-m-d') === $v ? $v : null;
+        })($raw),
         default => sanitize_text_field($raw),
     };
 }
@@ -524,7 +541,7 @@ function ug_render_meta_fields(WP_Post $post, array $fields): void
             echo '<textarea id="' . $id . '" name="' . $id . '" rows="4" style="width:100%;"'
                 . (isset($field['placeholder']) ? ' placeholder="' . esc_attr($field['placeholder']) . '"' : '') . '>' . esc_textarea($value) . '</textarea>';
         } else {
-            echo '<input id="' . $id . '" type="' . ($type === 'url' ? 'url' : 'text') . '" name="' . $id . '" value="' . esc_attr($value) . '" style="width:100%;"'
+            echo '<input id="' . $id . '" type="' . (in_array($type, ['url', 'date'], true) ? $type : 'text') . '" name="' . $id . '" value="' . esc_attr($value) . '" style="width:100%;"'
                 . (isset($field['placeholder']) ? ' placeholder="' . esc_attr($field['placeholder']) . '"' : '') . '>';
         }
         if (isset($field['description'])) {
@@ -564,6 +581,8 @@ function ug_admin_columns(): array
             'akcii_form_subheader' => 'Подзаголовок формы',
             'akcii_form_button_text' => 'Кнопка формы',
             'akcii_block_icon' => 'Иконка блока',
+            'akcii_branch' => 'Направление',
+            'akcii_until' => 'Действует до',
         ],
         'faq' => ['faq_branch' => 'Направление', 'faq_author' => 'Автор'],
         'specialist' => ['specialist_branch' => 'Направление', 'specialist_name' => 'Имя Отчество'],

@@ -48,7 +48,7 @@ function akciya_block_shortcode($atts)
     } else {
         $button_text = "Узнать подробнее";
     }
-    $date = "До " . ug_akcii_deadline();
+    $date = "До " . ug_akcii_deadline((int) $post->ID);
     $button = do_shortcode('[button text="' . $button_text . '" color="white" style="outline" link="' . urldecode(get_permalink($post->ID)) . '"]');
 
     $block = <<<EOV

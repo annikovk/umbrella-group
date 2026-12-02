@@ -49,9 +49,27 @@ function ug_ru_date(string $format, DateTimeInterface|int|string $date = 'now'):
  * перескакивала месяц, а в декабре давала январь прошедшего года (в плитках
  * и шапке год был ещё и зашит — 2026).
  */
-function ug_akcii_deadline(): string
+function ug_akcii_deadline(?int $post_id = null, string $format = 'd.m.Y'): string
 {
-    return ug_ru_date('d.m.Y', new DateTimeImmutable('first day of next month midnight', wp_timezone()));
+    return ug_ru_date($format, ug_akcii_deadline_date($post_id));
+}
+
+/**
+ * Срок акции датой: своя дата записи (мета akcii_until, «Действует до» в
+ * мета-боксе, Y-m-d), если задана и корректна, иначе общий срок — первое
+ * число следующего месяца. Без $post_id — всегда общий срок.
+ */
+function ug_akcii_deadline_date(?int $post_id = null): DateTimeImmutable
+{
+    $tz = wp_timezone();
+    if ($post_id) {
+        $until = trim((string) get_post_meta($post_id, 'akcii_until', true));
+        $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', $until) ? DateTimeImmutable::createFromFormat('!Y-m-d', $until, $tz) : false;
+        if ($date && $date->format('Y-m-d') === $until) {
+            return $date;
+        }
+    }
+    return new DateTimeImmutable('first day of next month midnight', $tz);
 }
 
 /** Путь текущего запроса без query string («/services/licensing/»). */
