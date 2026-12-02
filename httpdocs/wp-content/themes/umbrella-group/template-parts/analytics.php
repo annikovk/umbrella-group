@@ -165,11 +165,13 @@ $ug_quizzes = [
 /*
  * Страницы совсем без квиза — по пути, без query string (иначе с ?utm=…
  * подхватился бы квиз по умолчанию). /services/bukhgalterskie-uslugi/obsluzhivanie/ —
- * с 2026-11-10 на время акции −50%: квиз открывался одновременно с окном акции
- * (promo_buh50.php). Его настройки в $ug_quizzes оставлены — вернуть квиз =
- * убрать адрес отсюда.
+ * с 2026-11-10 только пока идёт акция −50%: квиз открывался одновременно с окном
+ * акции (promo_buh50.php). Срок — ug_buh50_active() (UG_BUH50_UNTIL, по времени
+ * сайта): продлят акцию — квиз тоже не появится; со следующего дня после срока
+ * квиз включается сам. Если promo_buh50.php не подключён — запасная дата.
  */
-$ug_no_quiz = ['/services/bukhgalterskie-uslugi/obsluzhivanie/'];
+$ug_buh50_on = function_exists('ug_buh50_active') ? ug_buh50_active() : wp_date('Y-m-d') <= '2026-12-31';
+$ug_no_quiz  = $ug_buh50_on ? ['/services/bukhgalterskie-uslugi/obsluzhivanie/'] : [];
 
 $ug_uri  = (string) ($_SERVER['REQUEST_URI'] ?? '');
 $ug_quiz = $ug_quizzes[$ug_uri] ?? null;
