@@ -100,7 +100,10 @@ document.querySelectorAll('.team-modal').forEach(function (modal) {
         slot('tags').innerHTML = card.querySelector('.team-leads__tags').innerHTML;
         var list = card.closest('.team-list');
         var active = list && list.querySelector('.team-tabs__btn.is-active');
-        var tpl = active && card.querySelector('template[data-tab="' + active.dataset.tab + '"]');
+        // вкладка: активная на /about/team/ или data-team-tab блока [team_block]
+        var block = card.closest('[data-team-tab]');
+        var tab = active ? active.dataset.tab : (block ? block.dataset.teamTab : '');
+        var tpl = tab && card.querySelector('template[data-tab="' + tab + '"]');
         slot('content').innerHTML = (tpl || card.querySelector('template:not([data-tab])')).innerHTML;
         lastCard = card;
         modal.hidden = false;

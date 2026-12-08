@@ -1061,3 +1061,142 @@
         font-size: 18px;
     }
 }
+
+/* ── [team_block] — команда направления на странице услуги ─────────────────
+   Те же карточки .team-leads__card. layout grid2 (по умолчанию): 2 колонки,
+   карточка горизонтальная — фото слева, текст справа; grid3: 3 колонки, фото
+   сверху, как на /about/team/. Ряды одной высоты — фото у всех одного размера.
+   На телефоне — свайп, как карусель /about/team/. */
+.team-block .team-leads__inner {
+    padding: 48px 15px 56px;
+}
+
+.team-block__all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 500;
+    color: #1a1a1a;
+    white-space: nowrap;
+}
+
+.team-block__all::after {
+    content: '→';
+    color: #ec1c23;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.team-block__all:hover {
+    color: #ec1c23;
+}
+
+.team-block__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 20px;
+}
+
+.team-block .team-leads__card {
+    flex-direction: row;
+    min-height: 220px;
+}
+
+.team-block .team-leads__card:hover {
+    transform: translateY(-3px);
+}
+
+.team-block .team-leads__photo {
+    flex: 0 0 38%;
+    aspect-ratio: auto;
+}
+
+.team-block .team-leads__img {
+    object-position: center 12%;
+}
+
+.team-block .team-leads__body {
+    padding: 20px 22px;
+}
+
+.team-block .team-leads__name {
+    font-size: 19px;
+}
+
+.team-block .team-leads__tags {
+    margin-top: 12px;
+}
+
+/* служебная ссылка формы для окна «Подробнее» — не видна */
+.team-block > .team-cta__btn[hidden] {
+    display: none !important;
+}
+
+@media (min-width: 850px) {
+    .team-block--grid3 .team-block__grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .team-block--grid3 .team-leads__card {
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .team-block--grid3 .team-leads__photo {
+        flex: none;
+        aspect-ratio: 8 / 5;
+    }
+
+    .team-block--grid3 .team-leads__body {
+        padding: 20px 22px 22px;
+    }
+}
+
+@media (max-width: 849px) {
+    .team-block .team-leads__inner {
+        padding: 36px 15px 40px;
+    }
+
+    .team-block .team-leads__head {
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .team-block .team-leads__heading {
+        font-size: 28px;
+    }
+
+    .team-block__grid {
+        display: flex;
+        gap: 12px;
+        padding: 10px 15px 28px;
+        margin: -10px -15px -28px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scroll-padding: 0 15px;
+        scrollbar-width: none;
+    }
+
+    .team-block__grid::-webkit-scrollbar {
+        display: none;
+    }
+
+    .team-block .team-leads__card {
+        flex: 0 0 82%;
+        flex-direction: column;
+        min-height: 0;
+        scroll-snap-align: start;
+    }
+
+    .team-block .team-leads__card:hover {
+        transform: none;
+    }
+
+    .team-block .team-leads__photo {
+        flex: none;
+        aspect-ratio: 8 / 5;
+    }
+}

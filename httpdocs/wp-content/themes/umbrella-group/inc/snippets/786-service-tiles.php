@@ -158,6 +158,80 @@ function ug_snippet_service_tiles_style(bool $padding_top): void
 	.service-a {
 		color: #1a1a1a;
 	}
+
+    /* Только раздел «Регистрация и ликвидация» (page 30). До 1239px плитки — одинаковые квадраты, описание в потоке под заголовком
+       и обрезается многоточием (не налезает на длинный заголовок). Размеры —
+       от ширины плитки (cqw). Специфичность выше <style> в контенте page 30.
+       От 1240px всё как выше. */
+    @media (max-width: 1239px) {
+        .page-id-30 .row.services-row > .col.service-item > .col-inner {
+            height: auto;
+            min-height: 0;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            align-self: flex-start;
+            overflow: hidden;
+            container-type: inline-size;
+        }
+        .page-id-30 .row.services-row .service-a {
+            display: block;
+            height: 100%;
+        }
+        .page-id-30 .row.services-row .service-item-block {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            padding: 0 0 clamp(8px, 6.5cqw, 18px);
+        }
+        .page-id-30 .row.services-row .service-item-title {
+            flex: 0 0 auto;
+            font-size: clamp(13px, 6.5cqw, 18px);
+            line-height: 1.5;
+            padding: clamp(10px, 9cqw, 25px) clamp(10px, 10cqw, 40px) 0 clamp(10px, 7cqw, 20px);
+        }
+        .page-id-30 .row.services-row .service-item-excerpt {
+            position: static;
+            flex: 0 1 auto;
+            min-height: 0;
+            margin-top: auto;
+            padding: 0 clamp(10px, 10cqw, 38px) 0 clamp(8px, 6.5cqw, 18px);
+            font-size: clamp(11px, 4.6cqw, 12.8px);
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 5;
+            overflow: hidden;
+        }
+        .page-id-30 .row.services-row .service-item-icon {
+            left: clamp(8px, 7cqw, 20px);
+            bottom: clamp(8px, 7cqw, 20px);
+        }
+        @container (max-width: 219px) {
+            .page-id-30 .row.services-row .service-item-title { line-height: 1.3; }
+            .page-id-30 .row.services-row .service-item-excerpt { -webkit-line-clamp: 4; }
+        }
+        @container (max-width: 179px) {
+            .page-id-30 .row.services-row .service-item-excerpt { -webkit-line-clamp: 3; }
+        }
+        @container (max-width: 155px) {
+            .page-id-30 .row.services-row .service-item-excerpt { -webkit-line-clamp: 2; }
+        }
+    }
+    @media (max-width: 849px) {
+        .page-id-30 .row.services-row > .col.service-item {
+            flex-basis: 33.333%;
+            max-width: 33.333%;
+        }
+    }
+    @media (max-width: 649px) {
+        .page-id-30 .row.services-row > .col.service-item {
+            flex-basis: 50%;
+            max-width: 50%;
+            padding-left: 7px;
+            padding-right: 7px;
+            padding-bottom: 14px;
+        }
+    }
 </style>
 <?php
 }

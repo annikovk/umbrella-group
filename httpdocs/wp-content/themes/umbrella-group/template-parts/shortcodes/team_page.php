@@ -402,6 +402,32 @@ function ug_team_page_together(): string
     EOHTML;
 }
 
+/**
+ * Окно «Подробнее» — одно на страницу. Кнопка в нём не открывает форму сама
+ * (Flatsome не видит ссылки внутри окна): team_page.js закрывает окно и жмёт
+ * первую .team-cta__btn на странице — у [team_page] это баннер под каруселью,
+ * у [team_block] — скрытая ссылка перед окном.
+ */
+function ug_team_page_modal(string $form): string
+{
+    $form = esc_attr($form);
+    return <<<EOHTML
+    <div class="team-modal" hidden>
+        <div class="team-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="team-modal-name">
+            <button type="button" class="team-modal__close" aria-label="Закрыть"></button>
+            <div class="team-modal__photo"></div>
+            <div class="team-modal__body">
+                <div class="team-modal__name" id="team-modal-name"></div>
+                <div class="team-modal__title"></div>
+                <div class="team-modal__tags"></div>
+                <div class="team-modal__content"></div>
+                <a href="$form" class="team-cta__btn team-modal__btn">Получить консультацию</a>
+            </div>
+        </div>
+    </div>
+    EOHTML;
+}
+
 function ug_team_page_shortcode($atts): string
 {
     $atts = shortcode_atts(['img' => '', 'cta_img' => ''], $atts);
@@ -433,6 +459,7 @@ function ug_team_page_shortcode($atts): string
     ]) : '';
     $breadcrumbs = get_breadcrumbs();
     $together    = ug_team_page_together();
+    $modal       = ug_team_page_modal('#header-contact-form-lightbox');
 
     // Типографика первого экрана — общая с [clients_hero], раньше в team_page.css: каскад тот же
     ug_enqueue_style('assets/css/blocks/team_hero_type.css');
@@ -483,19 +510,7 @@ function ug_team_page_shortcode($atts): string
             </div>
         </div>
     </section>
-    <div class="team-modal" hidden>
-        <div class="team-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="team-modal-name">
-            <button type="button" class="team-modal__close" aria-label="Закрыть"></button>
-            <div class="team-modal__photo"></div>
-            <div class="team-modal__body">
-                <div class="team-modal__name" id="team-modal-name"></div>
-                <div class="team-modal__title"></div>
-                <div class="team-modal__tags"></div>
-                <div class="team-modal__content"></div>
-                <a href="#header-contact-form-lightbox" class="team-cta__btn team-modal__btn">Получить консультацию</a>
-            </div>
-        </div>
-    </div>
+    $modal
     EOHTML;
 }
 
@@ -537,3 +552,66 @@ function ug_team_benefits_shortcode(): string
 }
 
 add_shortcode('team_benefits', 'ug_team_benefits_shortcode');
+
+/**
+ * [team_block tab="reg" title="Команда специалистов"] — команда направления на
+ * странице услуги: те же люди, карточки и окно «Подробнее», что во вкладке
+ * /about/team/ (tab — ключ UG_TEAM_TABS: reg, license, ip, audit, buh, tax, law).
+ * Без карусели и вкладок; должность и тексты окна — как в этой вкладке. Заявка
+ * из окна — form (по умолчанию попап страницы #leave-request-contact-form-lightbox).
+ * layout: grid2 (по умолчанию) — 2 колонки, карточка горизонтальная; grid3 —
+ * 3 колонки, карточка как на /about/team/ (фото сверху). На телефоне оба — свайп.
+ */
+function ug_team_block_shortcode($atts): string
+{
+    $atts = shortcode_atts([
+        'tab'    => 'reg',
+        'title'  => 'Команда специалистов',
+        'form'   => '#leave-request-contact-form-lightbox',
+        'layout' => 'grid2',
+    ], $atts, 'team_block');
+    $mod = $atts['layout'] === 'grid3' ? ' team-block--grid3' : '';
+    $tab = (string) $atts['tab'];
+    if (!isset(UG_TEAM_TABS[$tab]) || $tab === 'all') {
+        return '';
+    }
+    $form = preg_match('~^#[\w-]+$~', (string) $atts['form']) ? (string) $atts['form'] : '#leave-request-contact-form-lightbox';
+
+    $cards = '';
+    foreach (ug_team_page_people() as $p) {
+        if (!in_array($tab, $p['tabs'], true)) {
+            continue;
+        }
+        // должность этой вкладки, без data-title-* для переключения вкладок
+        $p['title'] = $p['tab_titles'][$tab] ?? $p['title'];
+        $p['tab_titles'] = [];
+        $cards .= ug_team_page_card($p);
+    }
+    if ($cards === '') {
+        return '';
+    }
+
+    ug_enqueue_style('assets/css/blocks/team_page.css');
+    ug_enqueue_script('assets/js/blocks/team_page.js');
+
+    $heading = esc_html((string) $atts['title']);
+    $url     = esc_url(home_url('/about/team/'));
+    $modal   = ug_team_page_modal($form);
+    $form    = esc_attr($form);
+
+    return <<<EOHTML
+    <section class="team-block$mod" data-team-tab="$tab">
+        <div class="team-leads__inner">
+            <div class="team-leads__head">
+                <h2 class="team-leads__heading">$heading</h2>
+                <a class="team-block__all" href="$url">Вся команда</a>
+            </div>
+            <div class="team-block__grid">$cards</div>
+        </div>
+        <a href="$form" class="team-cta__btn" hidden aria-hidden="true" tabindex="-1"></a>
+    </section>
+    $modal
+    EOHTML;
+}
+
+add_shortcode('team_block', 'ug_team_block_shortcode');
