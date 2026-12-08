@@ -387,7 +387,7 @@ function umbrella_draw_akcii_tiles($posts)
 }
 
 /**
- * Две свежие записи под записью («Читать еще») или две другие акции под акцией
+ * Две другие свежие записи под записью («Читать еще») или две другие акции под акцией
  * (template-parts/posts/layout-right-sidebar.php). Бывшие get_similar_posts()
  * и akcii_get_similar_posts() из двух копий шаблона.
  */
@@ -397,7 +397,8 @@ function ug_draw_similar_posts(string $post_type = 'post'): void
     $args = array(
         'order'   => 'DESC',
         'orderby' => 'date',
-        'exclude' => $is_akcii ? get_post()->ID : '',
+        // текущую запись/акцию не показываем: под записью — две другие свежие
+        'exclude' => get_the_ID(),
         'include' => '',
         // у акций берём все и отсекаем истёкшие, затем две первые
         'numberposts' => $is_akcii ? -1 : 2,
