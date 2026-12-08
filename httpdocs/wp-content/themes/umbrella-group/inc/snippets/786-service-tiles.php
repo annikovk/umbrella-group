@@ -3,7 +3,8 @@
  * Сниппет insert-php #786 «Услуги | Плитки услуг внутри категории» → [ug_service_tiles].
  *
  * Плитки — опубликованные дочерние страницы ($parent_id, по умолчанию текущая)
- * по menu_order; описание — post_excerpt, иконка — мета umbrella_post_icon.
+ * по menu_order; описание — post_excerpt, иконка — мета umbrella_post_icon,
+ * подпись — мета ug_tile_title (пусто — post_title).
  * Атрибуты: parent_id, include, exclude (id через запятую). Без include у
  * .services-row верхний отступ 30px. Стоит в 51 записи разделов услуг.
  *
@@ -57,7 +58,9 @@ function ug_snippet_service_tiles(array $a): void
         foreach ($pages as $page) {
             echo '[col span="3" span__sm="12" class="service-item"  depth_hover="3"]';
             echo "<a class='service-a' href=" . get_page_link($page) . "><div class='service-item-block'>";
-            $title = '<div class="service-item-title">' . $page->post_title . '</div>';
+            // Подпись плитки — мета ug_tile_title, если задана (заголовок страницы, H1 и меню не меняются)
+            $tile_title = trim((string) get_post_meta($page->ID, 'ug_tile_title', true));
+            $title = '<div class="service-item-title">' . ($tile_title !== '' ? esc_html($tile_title) : $page->post_title) . '</div>';
             echo $title;
             $excerpt = $page->post_excerpt;
             if (!empty($excerpt)) {
