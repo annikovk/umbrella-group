@@ -71,6 +71,14 @@
     color: #1a1a1a;
 }
 
+.s365-subtitle {
+    margin: -8px 0 18px !important;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #555;
+}
+
 .s365-note {
     display: flex;
     align-items: flex-start;
@@ -448,14 +456,13 @@ html.s365-lock body {
 
 .s365-steps {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px;
+    gap: 10px;
 }
 
-.s365-steps li {
+.s365-steps > li {
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    align-items: flex-start;
+    gap: 14px;
     padding: 16px;
     background: #f9f9f9;
     font-size: 15px;
@@ -464,6 +471,7 @@ html.s365-lock body {
 }
 
 .s365-steps__num {
+    flex: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -480,6 +488,81 @@ html.s365-lock body {
     font-size: 16px;
     font-weight: 600;
     color: #1a1a1a;
+}
+
+.s365-outcomes {
+    display: grid;
+    gap: 8px;
+    margin-top: 10px !important;
+}
+
+.s365-outcomes li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    background: #fff;
+    color: #333;
+}
+
+.s365-outcomes svg {
+    flex: none;
+    margin-top: 2px;
+}
+
+.s365-outcomes__ok svg {
+    color: #2e8b57;
+}
+
+.s365-outcomes__risk svg {
+    color: #ec1c23;
+}
+
+.s365-outcomes b {
+    font-weight: 600;
+    color: #1a1a1a;
+}
+
+.s365-modal__quote {
+    margin-top: 16px !important;
+    padding-left: 14px;
+    border-left: 3px solid #ec1c23;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+.s365-modal__text {
+    font-size: 16px;
+    line-height: 1.55;
+    color: #333;
+}
+
+.s365-why {
+    margin-top: 16px;
+    padding: 18px 20px;
+    background: #1a1a1a;
+    color: #e8e8e8;
+    font-size: 15px;
+    line-height: 1.55;
+}
+
+.s365-why__title {
+    margin-bottom: 8px !important;
+    font-family: "PT Serif", serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #fff;
+}
+
+.s365-modal__slogan {
+    margin-top: 28px !important;
+    font-family: "PT Serif", serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: #ec1c23;
 }
 
 .s365-details {
@@ -701,20 +784,17 @@ html.s365-lock body {
         font-size: 20px;
     }
 
-    .s365-steps {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 10px;
-    }
-
-    .s365-steps li {
-        flex-direction: row;
-        align-items: flex-start;
+    .s365-steps > li {
         gap: 12px;
         padding: 14px;
     }
 
-    .s365-steps__num {
-        flex: none;
+    .s365-subtitle {
+        font-size: 16px;
+    }
+
+    .s365-modal__slogan {
+        font-size: 19px;
     }
 
     .s365-detail {
