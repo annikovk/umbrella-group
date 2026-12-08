@@ -662,3 +662,120 @@
         font-size: 13px;
     }
 }
+
+/* Слайд «Лицензия МЧС: госпошлины вырастут» — новость, а не акция:
+   красная строка — дата, почти в размер заголовка; в пунктах — новая
+   пошлина крупно и старая серым. */
+.promo-feature-price {
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 120%;
+    color: #1A1A1A;
+    margin: 10px 0 4px;
+    white-space: nowrap;
+}
+
+
+@media screen and (min-width: 850px) {
+    .promo-slide-mchs .main-banner-content .text-like-h1 {
+        font-size: 52px;
+    }
+
+    .promo-slide-mchs .main-banner-content .text-like-h1 .accent {
+        font-size: 44px;
+        line-height: 1.15;
+        margin-top: 10px;
+    }
+
+    .promo-slide-mchs .promo-features {
+        gap: 32px;
+        margin-bottom: 36px;
+    }
+
+    .promo-slide-mchs .promo-feature-title {
+        margin-bottom: 0;
+    }
+
+    .promo-slide-mchs .promo-feature-text {
+        font-size: 15px;
+    }
+
+    /* Плашке с законом — шире места, текст в две строки. */
+    .promo-slide-mchs .promo-note {
+        margin-top: 16px;
+    }
+}
+
+@media screen and (min-width: 850px) and (max-width: 1279px) {
+    .promo-slide-mchs .main-banner-content .text-like-h1 {
+        font-size: 44px;
+    }
+
+    .promo-slide-mchs .main-banner-content .text-like-h1 .accent {
+        font-size: 34px;
+    }
+
+    .promo-slide-mchs .promo-features {
+        gap: 20px;
+    }
+
+    .promo-feature-price {
+        font-size: 22px;
+    }
+}
+
+@media screen and (max-width: 849px) {
+    /* На телефоне цифры — суть слайда: в отличие от прочих, пояснение
+       («вместо …») не прячем. */
+    .promo-slide-mchs .promo-feature-text {
+        display: block;
+        font-size: 12px;
+    }
+
+    .promo-slide-mchs .promo-feature-title {
+        font-size: 12px;
+    }
+
+    .promo-feature-price {
+        font-size: 17px;
+        margin: 6px 0 2px;
+    }
+
+    .promo-slide-mchs .promo-features {
+        gap: 6px;
+    }
+
+    .promo-slide-mchs .promo-feature {
+        max-width: none;
+    }
+
+    .promo-slide-mchs .main-banner-content > .right {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    /* Картинка почти квадратная — уже, чем горизонтальные баннеры, иначе
+       она одна занимает весь экран телефона. */
+    .promo-slide-mchs .main-banner-content > .right img {
+        display: block;
+        width: 260px;
+        max-width: 75%;
+        margin: 8px auto 0;
+    }
+
+}
+
+/* МЧС: картинка почти квадратная — на широком экране в колонке 570 px слайд
+   выходил выше остальных и весь слайдер подрастал. */
+@media screen and (min-width: 1600px) {
+    .promo-slide-mchs .main-banner-content > .right {
+        width: 500px;
+        margin-left: -40px;
+    }
+}
+
+/* МЧС: во сколько раз растут пошлины — жирным красным. */
+.promo-slide-mchs .description strong.accent-text {
+    font-weight: 700;
+    color: #EC1C23;
+}

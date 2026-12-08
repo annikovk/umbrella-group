@@ -16,16 +16,22 @@
 
         var current = 0;
 
-        // Автолистание: следующий слайд раз в AUTOPLAY_MS. Курсор над слайдером
+        // Автолистание: следующий слайд раз в AUTOPLAY_MS (или своё время слайда). Курсор над слайдером
         // ставит на паузу, ручное листание начинает отсчёт заново.
         var AUTOPLAY_MS = 9000;
+        // Слайд может висеть дольше или меньше: data-promo-duration="мс" на нём
+        // (из 'duration' в new-main-first-screen.php).
+        function durationOf(index) {
+            var ms = parseInt(slides[index].getAttribute('data-promo-duration'), 10);
+            return ms > 0 ? ms : AUTOPLAY_MS;
+        }
         var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var timer = null;
         var hovered = false;
 
         var dots = slider.querySelectorAll('[data-promo-dot]');
 
-        // Активная точка; полоска в ней заполняется ровно за AUTOPLAY_MS, а на
+        // Активная точка; полоска в ней заполняется ровно за время показа слайда, а на
         // паузе стоит заполненной — анимацию перезапускаем вместе с таймером.
         function syncDots(running) {
             for (var i = 0; i < dots.length; i++) {
@@ -40,7 +46,7 @@
             }
             if (running && dots[current]) {
                 void dots[current].offsetWidth;
-                dots[current].style.setProperty('--promo-autoplay', AUTOPLAY_MS + 'ms');
+                dots[current].style.setProperty('--promo-autoplay', durationOf(current) + 'ms');
                 dots[current].classList.add('is-running');
             }
         }
@@ -54,7 +60,7 @@
             }
             timer = setTimeout(function () {
                 show(current + 1, 1);
-            }, AUTOPLAY_MS);
+            }, durationOf(current));
         }
 
         slider.addEventListener('mouseenter', function () {

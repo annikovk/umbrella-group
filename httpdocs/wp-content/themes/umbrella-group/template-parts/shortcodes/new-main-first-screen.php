@@ -3,6 +3,9 @@ class new_main_first_screen
 {
     public $atts;
 
+    /** h1 главной — надзаголовок первого слайда, если у того не 'sub_header_is_h1' => false. */
+    const SITE_H1 = 'Экспертное сопровождение бизнеса в Новосибирске';
+
     /**
      * Слайды первого экрана (акции). Чтобы добавить ещё одну акцию — допишите
      * элемент массива: разметка, стрелки и переключение подхватятся сами.
@@ -83,6 +86,51 @@ class new_main_first_screen
                 'modifier' => 'promo-slide-pasport',
             ],
             */
+
+            /* Новость «Лицензия МЧС: госпошлины вырастут с 01.01.2027».
+               'duration' — слайд висит дольше остальных (мс; у прочих AUTOPLAY_MS
+               в main-first-screen-slider.js).
+               Иллюстрация — в теме, assets/img/mchs-2027-banner.webp (+ .png запасным
+               вариантом), прозрачный фон, 820×808 (почти квадрат — ширину колонки
+               задаёт .promo-slide-mchs в CSS); меняя картинку, обновить оба файла.
+               Кнопка — на пост 31650 «Госпошлина за лицензию МЧС с 2027 года». */
+            [
+                'sub_header' => 'Важные изменения для бизнеса',
+                'title' => 'Лицензия МЧС:<br>госпошлины вырастут<span class="accent">С&nbsp;1&nbsp;января 2027&nbsp;года</span>',
+                'descriptions' => [
+                    'Пошлины за&nbsp;выдачу лицензии и&nbsp;внесение изменений<br class="hide-for-small"> в&nbsp;реестр вырастут <strong class="accent-text">до&nbsp;40&nbsp;раз</strong>.',
+                ],
+                'features' => [
+                    [
+                        'icon' => 'document',
+                        'title' => 'Выдача<br>лицензии',
+                        'price' => '300&nbsp;000&nbsp;&#8381;',
+                        'text' => 'вместо 7&nbsp;500&nbsp;&#8381;',
+                    ],
+                    [
+                        'icon' => 'doc-plus',
+                        'title' => 'Добавление работ<br>или адресов',
+                        'price' => '100&nbsp;000&nbsp;&#8381;',
+                        'text' => 'вместо 3&nbsp;500&nbsp;&#8381;',
+                    ],
+                    [
+                        'icon' => 'doc-minus',
+                        'title' => 'Исключение работ<br>или адресов',
+                        'price' => '5&nbsp;000&nbsp;&#8381;',
+                        'text' => 'вместо 750&nbsp;&#8381;',
+                    ],
+                ],
+                'button_text' => 'Подробнее в блоге',
+                'button_link' => '/blog/gosposhlina-za-licenziyu-mchs-s-2027-goda/',
+                'image' => '/wp-content/themes/umbrella-group/assets/img/mchs-2027-banner.png',
+                'image_webp' => '/wp-content/themes/umbrella-group/assets/img/mchs-2027-banner.webp',
+                'image_alt' => 'Папка «Лицензия МЧС» и огнетушитель — госпошлины за лицензию МЧС вырастут с 1 января 2027 года',
+                'note' => 'Федеральный закон от&nbsp;30.11.2026 №&nbsp;363&#8209;ФЗ.<br>Изменения вступают в&nbsp;силу 01.01.2027.',
+                'modifier' => 'promo-slide-mchs',
+                'duration' => 13000,
+                // h1 главной остаётся прежним: надзаголовок этого слайда — не про сайт.
+                'sub_header_is_h1' => false,
+            ],
 
             /* Акция «−50% на первый месяц бухгалтерского обслуживания» — до 31.12.2026.
                Иллюстрация — в теме, assets/img/promo-50-banner.webp (+ .png запасным
@@ -406,6 +454,8 @@ class new_main_first_screen
         $icons = [
             'search' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="11" cy="11" r="6.25" stroke="currentColor" stroke-width="1.8"/><path d="M15.7 15.7 20 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
             'document' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 3.75H7A1.25 1.25 0 0 0 5.75 5v14A1.25 1.25 0 0 0 7 20.25h10A1.25 1.25 0 0 0 18.25 19V8L14 3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.75 4v4.25H18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.75 12.5h6.5M8.75 16h4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+            'doc-plus' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M11.5 20.25H7A1.25 1.25 0 0 1 5.75 19V5A1.25 1.25 0 0 1 7 3.75h7L18.25 8v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.75 4v4.25H18M8.75 12.5h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="17" r="3.75" stroke="currentColor" stroke-width="1.6"/><path d="M17 15.25v3.5M15.25 17h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+            'doc-minus' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M11.5 20.25H7A1.25 1.25 0 0 1 5.75 19V5A1.25 1.25 0 0 1 7 3.75h7L18.25 8v3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.75 4v4.25H18M8.75 12.5h3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="17" cy="17" r="3.75" stroke="currentColor" stroke-width="1.6"/><path d="M15.25 17h3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
             'shield' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M12 3.5 5 6.2v5.4c0 4.1 2.8 7.4 7 8.9 4.2-1.5 7-4.8 7-8.9V6.2L12 3.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
             'users' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="9" cy="8.5" r="3.25" stroke="currentColor" stroke-width="1.8"/><path d="M3.75 19.25c0-2.9 2.35-5 5.25-5s5.25 2.1 5.25 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M15.5 5.6a3.25 3.25 0 0 1 0 5.8M17.25 14.6c1.8.6 3 2.4 3 4.65" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
             'doc-check' => '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M14 3.75H7A1.25 1.25 0 0 0 5.75 5v14A1.25 1.25 0 0 0 7 20.25h10A1.25 1.25 0 0 0 18.25 19V8L14 3.75Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.75 4v4.25H18" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m9 14 2 2 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -441,8 +491,18 @@ class new_main_first_screen
     private function render_slide($slide, $index)
     {
         // h1 на странице должен быть один: он у первого слайда, у остальных — абзац.
+        // Если надзаголовок первого слайда не годится в h1 главной
+        // ('sub_header_is_h1' => false), h1 с прежним текстом — для поисковиков
+        // и экранных дикторов, а надзаголовок — обычным абзацем.
         $header_tag = $index === 0 ? 'h1' : 'p';
+        $hidden_h1 = '';
+        if ($index === 0 && isset($slide['sub_header_is_h1']) && $slide['sub_header_is_h1'] === false) {
+            $header_tag = 'p';
+            $hidden_h1 = '<h1 class="screen-reader-text">' . self::SITE_H1 . '</h1>';
+        }
         $active = $index === 0 ? ' is-active' : '';
+        // Своя длительность показа (мс) — у слайдов с 'duration', остальным JS даёт общую.
+        $duration = empty($slide['duration']) ? '' : ' data-promo-duration="' . (int) $slide['duration'] . '"';
         // Класс акции — на случай, когда картинка или заголовок просят своих размеров.
         $modifier = empty($slide['modifier']) ? '' : ' ' . $slide['modifier'];
         $sub_header = $slide['sub_header'];
@@ -470,10 +530,13 @@ class new_main_first_screen
                 $icon = $this->get_icon($feature['icon']);
                 // Пояснение под заголовком есть не у всех акций.
                 $text = empty($feature['text']) ? '' : '<div class="promo-feature-text">' . $feature['text'] . '</div>';
+                // Крупная цифра между названием и пояснением (слайд МЧС: новая пошлина).
+                $price = empty($feature['price']) ? '' : '<div class="promo-feature-price">' . $feature['price'] . '</div>';
                 $features .= <<<EOT
                     <div class="promo-feature">
                         <div class="promo-feature-icon">$icon</div>
                         <div class="promo-feature-title">{$feature['title']}</div>
+                        $price
                         $text
                     </div>
                     EOT;
@@ -505,9 +568,10 @@ class new_main_first_screen
         $right = $image === '' ? '' : '<div class="right">' . $picture . $note . '</div>';
 
         return <<<EOT
-            <div class="promo-slide$active$modifier" data-promo-slide="$index">
+            <div class="promo-slide$active$modifier" data-promo-slide="$index"$duration>
                 <div class="main-banner-content">
                     <div class="left">
+                        $hidden_h1
                         <$header_tag class="sub-header">$sub_header</$header_tag>
                         <p class="text-like-h1">$title</p>
                         $descriptions
@@ -662,7 +726,8 @@ add_action('wp_head', function () {
         return;
     }
     $slide = new_main_first_screen::get_slides()[0] ?? null;
-    if (!$slide) {
+    // Слайд без картинки (заглушка) — грузить нечего.
+    if (!$slide || empty($slide['image'])) {
         return;
     }
     $webp = !empty($slide['image_webp']);
