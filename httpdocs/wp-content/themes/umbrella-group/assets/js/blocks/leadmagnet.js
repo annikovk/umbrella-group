@@ -67,6 +67,26 @@
         }
     }
 
+    /**
+     * К началу поп-апа. Прокручивает не сам поп-ап, а обёртку magnific
+     * (.mfp-wrap) — или окно, если обёртка не fixed: после отправки форма
+     * сменяется коротким «Готово», и на телефоне оно оставалось выше экрана.
+     */
+    function toTop(popup) {
+        popup.scrollTop = 0;
+        var wrap = popup.closest ? popup.closest('.mfp-wrap') : null;
+        if (!wrap) {
+            return;
+        }
+        wrap.scrollTop = 0;
+        if (window.getComputedStyle(wrap).position !== 'fixed') {
+            var top = popup.getBoundingClientRect().top;
+            if (top < 0) {
+                window.scrollBy(0, top - 20);
+            }
+        }
+    }
+
     function triggerParam() {
         try {
             return new URLSearchParams(location.search).get('checklist');
@@ -160,7 +180,17 @@
                 closeBtnInside: vars.close_btn_inside !== undefined ? vars.close_btn_inside : true,
                 closeMarkup: vars.close_markup,
                 items: {src: '#' + ID, type: 'inline'},
-                callbacks: {afterClose: clearTrigger}
+                callbacks: {
+                    // Плашка квиза Marquiz (fixed, z-index 99990) на странице
+                    // медлицензии ложится поверх поп-апа и закрывает крестик.
+                    open: function () {
+                        document.documentElement.classList.add('ug-lm-open');
+                    },
+                    afterClose: function () {
+                        document.documentElement.classList.remove('ug-lm-open');
+                        clearTrigger();
+                    }
+                }
             });
         }
 
@@ -200,7 +230,7 @@
                 var first = done.querySelector('a');
                 first && first.focus({preventScroll: true});
             }
-            popup.scrollTop = 0;
+            toTop(popup);
         });
 
         return {popup: popup, box: box, showDone: showDone, hideDone: hideDone};
@@ -333,7 +363,7 @@
                     } catch (err) { /* учёт не важнее скачивания */ }
                     setTimeout(function () {
                         cosmo.showDone();
-                        cosmo.popup.scrollTop = 0;
+                        toTop(cosmo.popup);
                     }, 0);
                 });
             }
@@ -352,7 +382,7 @@
                 applyMode(box);
                 var first = form && form.querySelector('.ug-lm-contacts input[type="text"]');
                 first && first.focus({preventScroll: true});
-                cosmo.popup.scrollTop = 0;
+                toTop(cosmo.popup);
             });
         }
     }

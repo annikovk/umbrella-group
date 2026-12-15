@@ -329,6 +329,11 @@
     cursor: pointer;
 }
 
+/* Плашка квиза Marquiz перекрывает поп-ап (класс ставит leadmagnet.js) */
+html.ug-lm-open .marquiz-pops {
+    display: none !important;
+}
+
 /* ── Телефон ───────────────────────────────────────────────────────────── */
 
 @media (max-width: 549px) {

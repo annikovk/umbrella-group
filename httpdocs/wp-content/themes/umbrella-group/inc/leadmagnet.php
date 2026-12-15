@@ -16,9 +16,10 @@
  *
  * Второй лид-магнит — «Самопроверка косметолога» (15.12): поп-ап
  * #checklist-cosmo с CF7-формой «Чек-лист для косметологов (конференция)».
- * Печатается тем же [ug_checklists_form] (атрибут cosmo="0" — без него) или
- * отдельно [ug_cosmo_checklist_form]; открывается по ?checklist=cosmo или
- * #checklist-cosmo. В форме обязательный выбор:
+ * Печатается [ug_cosmo_checklist_form] — стоит на странице медлицензии
+ * (page 28362, tools/migrations/04-cosmo-checklist-page.php); открывается по
+ * ?checklist=cosmo или #checklist-cosmo. [ug_checklists_form cosmo="1"]
+ * печатает оба поп-апа сразу (по умолчанию — только медицинский). В форме обязательный выбор:
  *   «консультация» — имя, телефон и согласие обязательны, письмо уходит тем же
  *     адресатам, что у медицинской формы, с пометкой UG_COSMO_MARK_CONSULT;
  *   «просто скачать» — контакты скрыты и не нужны, кнопка — прямая ссылка на
@@ -157,11 +158,11 @@ add_filter('ug_cf7_recaptcha_soft_forms', static function ($ids) {
 });
 
 add_shortcode('ug_checklists_form', static function ($atts): string {
-    $atts = shortcode_atts(['form' => '', 'cosmo' => '1'], (array) $atts, 'ug_checklists_form');
+    $atts = shortcode_atts(['form' => '', 'cosmo' => '0'], (array) $atts, 'ug_checklists_form');
     $form_id = (int) $atts['form'] ?: ug_leadmagnet_form_id();
-    // Поп-ап косметологов живёт на той же странице, что и медицинский (QR-коды
-    // с конференций ведут на один адрес) — так на проде не надо править контент.
-    $cosmo = $atts['cosmo'] !== '0' ? ug_cosmo_popup() : '';
+    // Поп-ап косметологов — на странице медлицензии своим шорткодом; здесь
+    // только по явному cosmo="1".
+    $cosmo = $atts['cosmo'] === '1' ? ug_cosmo_popup() : '';
     if (!$form_id || get_post_type($form_id) !== 'wpcf7_contact_form') {
         return $cosmo;
     }
@@ -334,13 +335,14 @@ function ug_cosmo_popup(): string
         . '<p class="ug-lm__title">Чек-лист «Самопроверка косметолога»</p>'
         . '<p class="ug-lm__text">30&nbsp;пунктов, чтобы проверить кабинет или клинику косметологии до&nbsp;прихода проверки: '
         . 'нужна&nbsp;ли медлицензия, статус и&nbsp;налоги, документы и&nbsp;согласия клиентов. '
-        . 'Чек-лист получите в&nbsp;любом случае — выберите, нужна&nbsp;ли консультация.</p>'
+        . 'Чек-лист получите в&nbsp;любом случае. Нужна консультация — проведут юрист Артём Франк '
+        . 'и&nbsp;специалист по&nbsp;лицензированию Александра Леонова.</p>'
         . '</div>'
         . '[contact-form-7 id="' . $form_id . '" html_class="ug-lm-cf7 ug-lm-cf7--cosmo"]'
         . '<div class="ug-lm__done" hidden>'
         . '<div class="ug-lm__check" aria-hidden="true">✓</div>'
         . '<p class="ug-lm__title">Готово! Чек-лист ваш</p>'
-        . '<p class="ug-lm__text ug-lm__only-consult">Специалист свяжется с&nbsp;вами в&nbsp;рабочее время: '
+        . '<p class="ug-lm__text ug-lm__only-consult">Артём Франк или Александра Леонова свяжутся с&nbsp;вами в&nbsp;рабочее время: '
         . 'с&nbsp;09:00 до&nbsp;18:00 по&nbsp;Новосибирску.</p>'
         . '<p class="ug-lm__text ug-lm__only-download">Если скачивание не&nbsp;началось, нажмите кнопку ещё раз.</p>'
         . '<div class="ug-lm__files">' . $dl . '</div>'
@@ -352,5 +354,5 @@ function ug_cosmo_popup(): string
     );
 }
 
-// Для другой страницы (например, медлицензии): [ug_cosmo_checklist_form].
+// Страница медлицензии (28362) и любая другая: [ug_cosmo_checklist_form].
 add_shortcode('ug_cosmo_checklist_form', static fn(): string => ug_cosmo_popup());
