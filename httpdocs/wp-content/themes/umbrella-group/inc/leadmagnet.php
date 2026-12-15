@@ -44,7 +44,7 @@ const UG_COSMO_FORM_TITLE = 'Чек-лист для косметологов (к
  * Артёма Франка в паспорте безопасности. Косметологи: v=1 — 15.12, первая версия.
  */
 const UG_LEADMAGNET_FILES_VER = 4;
-const UG_COSMO_FILE_VER = 1;
+const UG_COSMO_FILE_VER = 2;
 
 /** Варианты в радио cosmo-mode — ровно как в разметке формы, первый — консультация. */
 const UG_COSMO_MODE_CONSULT = 'Хочу получить консультацию специалиста';
