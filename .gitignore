@@ -39,6 +39,9 @@
 !/httpdocs/wp-content/uploads/telegram_logo.png
 !/httpdocs/wp-content/uploads/vk_logo.png
 !/httpdocs/wp-content/uploads/whatsapp_logo.png
+# PDF лид-магнитов с конференций (inc/leadmagnet.php): ссылки на них зашиты в
+# код темы с версией ?v=, файл и версия должны меняться одним коммитом.
+!/httpdocs/wp-content/uploads/checklists/
 
 # Четыре файла из uploads, чьи имена на сервере различаются только регистром:
 # APFS регистронезависим, рядом они не живут, поэтому вторые копии сложены сюда.
