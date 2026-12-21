@@ -1,0 +1,623 @@
+/* Страница акции «−20% на ликвидацию компании» (akciya_likv.php).
+   Поверх akciya-buh.css: общие секции, FAQ, отзывы, полоса со скидкой и
+   баннер с формой берутся оттуда; здесь — то, чего у акции −50% нет:
+   карточка цены с таймером, риски, «почему с нами», списки, этапы, документы,
+   форма под первым экраном на телефоне и форма в лайтбоксе.
+   Таймер (.ug-likv-timer) — в promo-likv20.css, он общий с плашкой. */
+
+/* ── Первый экран: карточка цены ──────────────────────────────────────── */
+
+.akciya-likv-hero__aside {
+    min-width: 0;
+}
+
+.akciya-likv-price {
+    background: #fff;
+    border: 1px solid #ec1c23;
+    border-radius: 16px;
+    box-shadow: 0 16px 40px rgba(236, 28, 35, 0.12);
+    padding: 24px 24px 20px;
+    font-family: Inter, sans-serif;
+}
+
+.akciya-likv-price p {
+    margin: 0;
+}
+
+.akciya-likv-price__label {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #8c8c8c;
+    margin-bottom: 10px !important;
+}
+
+.akciya-likv-price__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.akciya-likv-price__old {
+    font-size: 22px;
+    color: #9a9a9a;
+    text-decoration-color: #ec1c23;
+    text-decoration-thickness: 2px;
+}
+
+.akciya-likv-price__badge {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1;
+    color: #fff;
+    background: #ec1c23;
+    border-radius: 999px;
+    padding: 6px 10px;
+}
+
+.akciya-likv-price__new {
+    font-family: "PT Serif", serif;
+    font-weight: 700;
+    font-size: 52px;
+    line-height: 1.05;
+    color: #ec1c23;
+    white-space: nowrap;
+    margin: 6px 0 4px !important;
+}
+
+.akciya-likv-price__saving {
+    display: inline-block;
+    font-weight: 600;
+    font-size: 15px;
+    color: #1a1a1a;
+    background: #fce9ea;
+    border-radius: 6px;
+    padding: 5px 10px;
+}
+
+.akciya-likv-price__until {
+    font-size: 14px;
+    color: #4a4a4a;
+    margin-top: 10px !important;
+}
+
+.akciya-likv-price .ug-likv-timer {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #ececec;
+}
+
+/* Форма под первым экраном — только там, где колонка с формой уходит вниз. */
+.akciya-likv-hero__form {
+    display: none;
+}
+
+@media screen and (max-width: 1099px) {
+    .akciya-likv-price__new {
+        font-size: 44px;
+    }
+}
+
+@media screen and (max-width: 849px) {
+    .akciya-likv-hero .akciya-buh-hero__main {
+        gap: 24px;
+    }
+
+    /* На телефоне картинки нет: карточка цены — под текстом, а не над ним. */
+    .akciya-likv-hero__aside {
+        order: 0;
+    }
+
+    .akciya-likv-price {
+        padding: 20px 18px 18px;
+    }
+
+    .akciya-likv-hero__form {
+        display: block;
+        margin-top: 28px;
+    }
+}
+
+/* ── Форма акции (CF7 9878) под первым экраном (лайтбокс — promo-likv20.css) ── */
+
+.akciya-likv-hero__form #blog-side-contact-form.footer-form,
+.akciya-likv-hero__form #blog-side-contact-form.footer-form:hover {
+    position: static;
+    width: 100%;
+    height: auto !important;
+    margin: 0;
+    padding: 24px 20px 16px !important;
+    border: 1px solid #ececec;
+    border-radius: 12px;
+    box-shadow: none;
+    background: #f7f7f7;
+}
+
+.akciya-likv-hero__form #blog-side-contact-form p {
+    margin-bottom: 0;
+}
+
+.akciya-likv-hero__form #blog-side-contact-form > p:first-of-type {
+    font-family: "PT Serif", serif;
+    font-size: 20px;
+    line-height: 1.25;
+}
+
+.akciya-likv-hero__form #blog-side-contact-form > p:nth-of-type(2) {
+    padding-top: 10px !important;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.akciya-likv-hero__form #blog-side-contact-form label br {
+    display: none;
+}
+
+.akciya-likv-hero__form #blog-side-contact-form.footer-form .cf7-footer-input {
+    width: 100%;
+    height: 48px;
+    margin: 16px 0 0;
+    padding: 0 16px;
+    font-size: 15px;
+    background-color: #fff;
+    border: 1px solid #e2e2e2;
+    border-radius: 6px;
+}
+
+.akciya-likv-hero__form #blog-side-contact-form.footer-form .cf7-footer-input:focus {
+    border: 1px solid #ec1c23;
+}
+
+.akciya-likv-hero__form #blog-side-contact-form .cf7-submit-button {
+    margin: 12px 0;
+}
+
+.akciya-likv-hero__form #blog-side-contact-form.footer-form .cf7-submit-button input {
+    width: 100%;
+    height: 50px;
+    margin: 0;
+    border-radius: 6px;
+    font-family: Inter, sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+}
+
+.akciya-likv-hero__form #blog-side-contact-form.footer-form .cf7-legal-notice {
+    width: 100%;
+    font-size: 11px;
+    line-height: 150%;
+}
+
+/* ── Риски и «почему с нами» — карточки, как «Условия» у −50% ─────────── */
+
+.akciya-likv-risks,
+.akciya-likv-why {
+    margin-bottom: 48px;
+}
+
+.akciya-likv-risks {
+    background-color: #fff5f5;
+    border-radius: 16px;
+    padding: 36px 32px;
+}
+
+.akciya-likv-risks__head,
+.akciya-likv-why__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 32px;
+    margin-bottom: 28px;
+}
+
+.akciya-likv-risks__head-left,
+.akciya-likv-why__head-left {
+    flex: 1 1 55%;
+    min-width: 0;
+}
+
+.akciya-likv-risks__kicker,
+.akciya-likv-why__kicker,
+.akciya-likv-stages__kicker {
+    font-family: Inter, sans-serif;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 140%;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #8c8c8c;
+    margin-bottom: 8px;
+}
+
+.akciya-likv-risks__kicker {
+    color: #ec1c23;
+}
+
+.akciya-likv-risks__title,
+.akciya-likv-why__title,
+.akciya-likv-stages__title {
+    font-family: "PT Serif", sans-serif;
+    font-size: 30px;
+    line-height: 115%;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 0;
+}
+
+.akciya-likv-risks__lead,
+.akciya-likv-why__lead {
+    flex: 1 1 45%;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    line-height: 155%;
+    color: #707070;
+    margin-bottom: 0;
+}
+
+.akciya-likv-risks__cards,
+.akciya-likv-why__cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.akciya-likv-why__cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.akciya-likv-risks__card,
+.akciya-likv-why__card {
+    background-color: #fff;
+    border: 1px solid #f3d6d7;
+    border-radius: 12px;
+    padding: 20px 20px 24px;
+}
+
+.akciya-likv-why__card {
+    background-color: #f7f7f7;
+    border-color: #f7f7f7;
+}
+
+.akciya-likv-risks__icon,
+.akciya-likv-why__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+    background-color: rgba(236, 28, 35, 0.1);
+    color: #ec1c23;
+    margin-bottom: 18px;
+}
+
+.akciya-likv-risks__icon {
+    background-color: #ec1c23;
+    color: #fff;
+}
+
+.akciya-likv-risks__card-title,
+.akciya-likv-why__card-title {
+    font-family: "PT Serif", sans-serif;
+    font-size: 18px;
+    line-height: 130%;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 10px;
+}
+
+.akciya-likv-risks__card-text,
+.akciya-likv-why__card-text {
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    line-height: 150%;
+    color: #707070;
+    margin-bottom: 0;
+}
+
+.akciya-likv-saving__old {
+    font-size: 0.75em;
+    font-weight: 400;
+    opacity: 0.75;
+    white-space: nowrap;
+}
+
+@media screen and (max-width: 1099px) {
+    .akciya-likv-risks__head,
+    .akciya-likv-why__head {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .akciya-likv-why__cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media screen and (max-width: 849px) {
+    .akciya-likv-risks,
+    .akciya-likv-why {
+        margin-bottom: 32px;
+    }
+
+    .akciya-likv-risks {
+        border-radius: 12px;
+        padding: 28px 20px;
+    }
+
+    .akciya-likv-risks__title,
+    .akciya-likv-why__title,
+    .akciya-likv-stages__title {
+        font-size: 26px;
+    }
+
+    .akciya-likv-risks__cards,
+    .akciya-likv-why__cards {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .akciya-likv-risks__icon,
+    .akciya-likv-why__icon {
+        width: 46px;
+        height: 46px;
+        margin-bottom: 14px;
+    }
+}
+
+/* ── Списки «что входит» и «документы» ────────────────────────────────── */
+
+.akciya-likv-included,
+.akciya-likv-docs {
+    margin-bottom: 48px;
+}
+
+.akciya-likv-docs {
+    background-color: #f7f7f7;
+    border-radius: 16px;
+    padding: 36px 32px;
+}
+
+.akciya-likv-included .akciya-buh-audience__title,
+.akciya-likv-docs .akciya-buh-audience__title {
+    margin-bottom: 24px;
+}
+
+.akciya-likv-included__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.akciya-likv-included__col {
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 12px;
+    padding: 22px 22px 24px;
+}
+
+.akciya-likv-included__col--main {
+    border-color: #ec1c23;
+    box-shadow: 0 10px 30px rgba(236, 28, 35, 0.08);
+}
+
+.akciya-likv-included__col-title {
+    font-family: "PT Serif", sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 130%;
+    color: #1a1a1a;
+    margin-bottom: 14px;
+}
+
+.akciya-likv-included__col--main .akciya-likv-included__col-title {
+    color: #ec1c23;
+}
+
+.akciya-likv-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.akciya-likv-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 0 0 10px;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    line-height: 150%;
+    color: #1a1a1a;
+}
+
+.akciya-likv-list li:last-child {
+    margin-bottom: 0;
+}
+
+.akciya-likv-list__icon {
+    flex: 0 0 auto;
+    display: flex;
+    color: #ec1c23;
+    margin-top: 1px;
+}
+
+.akciya-likv-list--muted li {
+    color: #4a4a4a;
+}
+
+.akciya-likv-list--muted .akciya-likv-list__icon {
+    color: #b5b5b5;
+}
+
+.akciya-likv-included__note {
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    line-height: 145%;
+    color: #8c8c8c;
+    margin: 14px 0 0;
+}
+
+.akciya-likv-docs__note {
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    line-height: 150%;
+    color: #4a4a4a;
+    margin: 18px 0 16px;
+    padding-left: 14px;
+    border-left: 2px solid #ec1c23;
+}
+
+.akciya-likv-docs__button {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    background-color: #ec1c23;
+    border-radius: 4px;
+    padding: 14px 22px;
+    font-family: Inter, sans-serif;
+    font-weight: 500;
+    font-size: 15px;
+    line-height: 100%;
+    color: #fff;
+}
+
+.akciya-likv-docs__button:hover,
+.akciya-likv-docs__button:focus {
+    background-color: #d0141b;
+    color: #fff;
+}
+
+@media screen and (max-width: 849px) {
+    .akciya-likv-included,
+    .akciya-likv-docs {
+        margin-bottom: 32px;
+    }
+
+    .akciya-likv-docs {
+        border-radius: 12px;
+        padding: 28px 20px;
+    }
+
+    .akciya-likv-included__grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .akciya-likv-included__col {
+        padding: 18px 16px 20px;
+    }
+
+    .akciya-likv-docs__button {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* ── Этапы процедуры и сроки ──────────────────────────────────────────── */
+
+.akciya-likv-timeline {
+    margin-bottom: 48px;
+}
+
+.akciya-likv-stages__title {
+    margin-bottom: 24px;
+}
+
+.akciya-likv-stages__items {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 32px;
+}
+
+.akciya-likv-stages__item {
+    display: flex;
+    gap: 16px;
+    padding: 18px 0;
+    border-top: 1px solid #ececec;
+}
+
+.akciya-likv-stages__number {
+    flex: 0 0 40px;
+    font-family: "PT Serif", sans-serif;
+    font-size: 28px;
+    line-height: 100%;
+    font-weight: 700;
+    color: rgba(236, 28, 35, 0.45);
+}
+
+.akciya-likv-stages__item-title {
+    font-family: "PT Serif", sans-serif;
+    font-size: 17px;
+    line-height: 130%;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 6px;
+}
+
+.akciya-likv-stages__item-text {
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    line-height: 155%;
+    color: #4a4a4a;
+    margin-bottom: 0;
+}
+
+.akciya-likv-timeline .akciya-likv-terms,
+.akciya-likv-timeline .akciya-likv-terms__item {
+    margin-left: 0 !important; /* li и ul контента Flatsome получают отступ слева */
+}
+
+.akciya-likv-terms {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    list-style: none;
+    margin: 16px 0 0;
+    padding: 0;
+}
+
+.akciya-likv-terms__item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    background: #f7f7f7;
+    border-radius: 12px;
+    padding: 18px 18px 20px;
+}
+
+.akciya-likv-terms__item b {
+    font-family: "PT Serif", sans-serif;
+    font-size: 26px;
+    line-height: 110%;
+    color: #ec1c23;
+}
+
+.akciya-likv-terms__item span {
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    line-height: 145%;
+    color: #4a4a4a;
+}
+
+@media screen and (max-width: 849px) {
+    .akciya-likv-timeline {
+        margin-bottom: 32px;
+    }
+
+    .akciya-likv-stages__items,
+    .akciya-likv-terms {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .akciya-likv-stages__item {
+        padding: 16px 0;
+    }
+}
+
+/* ── Финальный баннер: таймер на тёмном ───────────────────────────────── */
+
+.akciya-likv-cta .ug-likv-timer {
+    margin-top: 20px;
+}
