@@ -7,6 +7,12 @@
 }
 
 .ug-ny20 {
+    /* Центр явно: на проде общий сброс стилей обнуляет margin у <dialog>,
+       и окно прижималось к левому верхнему углу (21.12.2026). */
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
     width: min(640px, calc(100vw - 32px));
     max-width: none;
     max-height: calc(100dvh - 32px);
