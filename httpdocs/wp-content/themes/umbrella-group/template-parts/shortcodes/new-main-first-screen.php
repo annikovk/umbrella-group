@@ -176,7 +176,7 @@ class new_main_first_screen
                 'sub_header' => 'Экспертное сопровождение бизнеса в Новосибирске',
                 'title' => 'Ликвидация<br>компании<span class="accent">&minus;20% <span class="accent-small">при&nbsp;оплате до&nbsp;31&nbsp;декабря</span></span>',
                 'descriptions' => [
-                    'Закройте ненужное ООО до&nbsp;конца года: под ключ&nbsp;— 36&nbsp;000&nbsp;&#8381; вместо 45&nbsp;000&nbsp;&#8381;. Пустая фирма стоит от&nbsp;100&nbsp;000&nbsp;&#8381; в&nbsp;год взносов за&nbsp;директора.',
+                    'Закройте ненужное ООО до&nbsp;конца года:<br class="hide-for-small"> под ключ&nbsp;— 36&nbsp;000&nbsp;&#8381;<br class="hide-for-small"> вместо 45&nbsp;000&nbsp;&#8381;.',
                 ],
                 'features' => [
                     [

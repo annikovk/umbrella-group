@@ -792,3 +792,11 @@
         font-size: 16px;
     }
 }
+
+/* Слайд «Ликвидация компании −20%»: картинка с кругом «−20%» шире других
+   и упиралась в стрелку — на десктопе сдвинута левее. */
+@media (min-width: 850px) {
+    .promo-slide-likv20 .main-banner-content > .right img {
+        transform: translateX(-60px);
+    }
+}
