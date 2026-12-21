@@ -2,9 +2,11 @@
 //
 // Окно [data-ny20-popup] (<dialog>) открывается через data-delay мс после load, если:
 //  - акции не кончились (data-until — страховка для страницы из кэша WP Rocket);
-//  - посетитель ещё не видел его в этот заход на сайт (sessionStorage: новый заход —
-//    новая вкладка или браузер — окно снова покажется; по страницам одного захода
-//    оно не повторяется). До 21.12.2026 было «раз в сутки» — Наташа попросила каждый заход;
+//  - это вход на сайт: пришли извне (поиск, реклама, адрес набран руками) или
+//    обновили страницу. При переходе по ссылке с другой страницы сайта окно
+//    не повторяется. Наташа 21.12.2026: «с каждым заходом пусть появляется»
+//    (раньше было раз в сутки, потом раз за сессию вкладки — ей не показывалось
+//    при обновлении);
 //  - не открыт другой лайтбокс (magnificPopup Flatsome, fancybox, другой <dialog>)
 //    и посетитель не печатает в поле формы.
 // Закрывается крестиком, кликом по подложке, Esc.
@@ -13,25 +15,22 @@
 (function () {
     'use strict';
 
-    var KEY = 'ug-ny20-popup-shown';
-
     function expired(el) {
         var until = Date.parse(el.getAttribute('data-until') || '');
         return !isNaN(until) && Date.now() > until;
     }
 
-    function recentlyClosed() {
+    // Переход по ссылке внутри сайта (не обновление) — окно уже видели на входе.
+    function internalNavigation() {
+        var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+        if (nav && nav.type === 'reload') {
+            return false;
+        }
         try {
-            return sessionStorage.getItem(KEY) === '1';
+            return !!document.referrer && new URL(document.referrer).host === location.host;
         } catch (e) {
             return false;
         }
-    }
-
-    function remember() {
-        try {
-            sessionStorage.setItem(KEY, '1');
-        } catch (e) { /* приватный режим — покажем ещё раз, не страшно */ }
     }
 
     function otherOverlayOpen(self) {
@@ -64,7 +63,6 @@
             }
             lastFocus = document.activeElement;
             dlg.showModal();
-            remember();
             document.documentElement.classList.add('ug-ny20-lock');
             dlg.focus();
         }
@@ -76,7 +74,6 @@
         }
 
         dlg.addEventListener('close', function () {
-            remember();
             document.documentElement.classList.remove('ug-ny20-lock');
             if (lastFocus && typeof lastFocus.focus === 'function' && document.contains(lastFocus)) {
                 lastFocus.focus({preventScroll: true});
@@ -92,18 +89,18 @@
             b.addEventListener('click', close);
         });
         [].forEach.call(dlg.querySelectorAll('[data-ny20-link]'), function (a) {
-            a.addEventListener('click', remember);
+            a.addEventListener('click', close);
         });
 
         dlg.ugOpen = open;
 
-        if (recentlyClosed()) {
+        if (internalNavigation()) {
             return;
         }
         var delay = Number(dlg.getAttribute('data-delay')) || 6000;
         var start = function () {
             setTimeout(function () {
-                if (!recentlyClosed() && !expired(dlg) && !otherOverlayOpen(dlg)) {
+                if (!internalNavigation() && !expired(dlg) && !otherOverlayOpen(dlg)) {
                     open();
                 }
             }, delay);
