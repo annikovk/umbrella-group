@@ -67,3 +67,4 @@ require get_theme_file_path() . '/template-parts/shortcodes/biznes_start.php';
 require get_theme_file_path() . '/template-parts/shortcodes/docs_folder.php';
 require get_theme_file_path() . '/includes/upsell.php';
 require get_theme_file_path() . '/template-parts/shortcodes/promo_buh50.php';
+require get_theme_file_path() . '/template-parts/shortcodes/promo_ny20.php';

@@ -1,0 +1,386 @@
+/* Новогоднее окно «Скидка 20% до конца 2026 года» — template-parts/shortcodes/promo_ny20.php.
+   Красная шапка с падающими снежинками, гирлянда, две карточки акций. */
+
+.ug-ny20-lock,
+.ug-ny20-lock body {
+    overflow: hidden;
+}
+
+.ug-ny20 {
+    width: min(640px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: #fff;
+    color: #1a1a1a;
+    overflow: auto;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+}
+
+.ug-ny20:focus {
+    outline: none;
+}
+
+.ug-ny20::backdrop {
+    background: rgba(17, 17, 17, 0.55);
+}
+
+.ug-ny20[open] {
+    animation: ug-ny20-in 0.35s ease-out;
+}
+
+@keyframes ug-ny20-in {
+    from { opacity: 0; transform: translateY(16px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+}
+
+/* ── шапка ─────────────────────────────────────────────────────────────── */
+
+.ug-ny20__head {
+    position: relative;
+    overflow: hidden;
+    padding: 34px 40px 30px;
+    background:
+        radial-gradient(circle at 85% 0%, rgba(255, 255, 255, 0.18), transparent 45%),
+        linear-gradient(135deg, #ec1c23 0%, #b5121a 100%);
+    color: #fff;
+}
+
+.ug-ny20__snow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.ug-ny20__flake {
+    position: absolute;
+    top: -24px;
+    color: rgba(255, 255, 255, 0.55);
+    animation: ug-ny20-fall 9s linear infinite;
+}
+
+.ug-ny20__flake svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@keyframes ug-ny20-fall {
+    from { transform: translateY(0) rotate(0deg); }
+    to { transform: translateY(260px) rotate(180deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ug-ny20[open] { animation: none; }
+    .ug-ny20__flake { animation: none; top: auto; bottom: 14px; }
+    .ug-ny20__bulb { animation: none; }
+}
+
+.ug-ny20__close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.18);
+    color: #fff;
+    cursor: pointer;
+}
+
+.ug-ny20__close:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.ug-ny20__kicker,
+.ug-ny20__title,
+.ug-ny20__lead {
+    position: relative;
+}
+
+.ug-ny20__kicker {
+    display: inline-block;
+    margin: 0 0 14px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #ec1c23;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.ug-ny20__title {
+    margin: 0 0 10px;
+    padding-right: 30px;
+    color: #fff;
+    font-family: "PT Serif", serif;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.ug-ny20__lead {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.92);
+    font-family: Inter, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+}
+
+/* ── гирлянда ──────────────────────────────────────────────────────────── */
+
+.ug-ny20__garland {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    padding: 0 22px;
+    height: 22px;
+    margin-top: -2px;
+}
+
+/* провод — пологая дуга между лампочками */
+.ug-ny20__garland::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -12px;
+    height: 20px;
+    border-bottom: 1.5px solid #2f5d3a;
+    border-radius: 0 0 50% 50% / 0 0 100% 100%;
+}
+
+.ug-ny20__bulb {
+    position: relative;
+    width: 10px;
+    height: 14px;
+    margin-top: 4px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    background: #f5b400;
+    box-shadow: 0 0 8px currentColor;
+    color: #f5b400;
+    animation: ug-ny20-blink 2.4s ease-in-out infinite;
+}
+
+.ug-ny20__bulb:nth-child(3n+2) { background: #2fa84f; color: #2fa84f; animation-delay: -0.8s; }
+.ug-ny20__bulb:nth-child(3n) { background: #3a8ee6; color: #3a8ee6; animation-delay: -1.6s; }
+
+/* лампочки ложатся по дуге провода */
+.ug-ny20__bulb:nth-child(1), .ug-ny20__bulb:nth-child(14) { margin-top: -4px; }
+.ug-ny20__bulb:nth-child(2), .ug-ny20__bulb:nth-child(13) { margin-top: 0; }
+.ug-ny20__bulb:nth-child(3), .ug-ny20__bulb:nth-child(12) { margin-top: 3px; }
+
+@keyframes ug-ny20-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+/* ── карточки акций ────────────────────────────────────────────────────── */
+
+.ug-ny20__offers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    padding: 14px 40px 0;
+}
+
+.ug-ny20__offer {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    border: 1px solid #ececec;
+    border-radius: 14px;
+    background: #fff;
+    color: #1a1a1a;
+    text-decoration: none;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+
+.ug-ny20__offer:hover,
+.ug-ny20__offer:focus-visible {
+    border-color: #ec1c23;
+    box-shadow: 0 10px 28px rgba(236, 28, 35, 0.14);
+    transform: translateY(-2px);
+    color: #1a1a1a;
+}
+
+.ug-ny20__offer-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+}
+
+.ug-ny20__offer-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #fdeaea;
+    color: #ec1c23;
+}
+
+.ug-ny20__offer-badge {
+    color: #ec1c23;
+    font-family: "PT Serif", serif;
+    font-size: 30px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.ug-ny20__offer-title {
+    font-family: "PT Serif", serif;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.ug-ny20__offer-price {
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    color: #a0a0a0;
+    white-space: nowrap;
+}
+
+.ug-ny20__offer-price b {
+    margin-right: 6px;
+    color: #1a1a1a;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.ug-ny20__offer-text {
+    flex-grow: 1;
+    color: #707070;
+    font-family: Inter, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.ug-ny20__offer-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 6px;
+    color: #ec1c23;
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.ug-ny20__note {
+    margin: 0;
+    padding: 16px 40px 24px;
+    color: #8c8c8c;
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+/* ── телефон ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 599px) {
+    .ug-ny20 {
+        width: calc(100vw - 24px);
+        max-height: calc(100dvh - 24px);
+        border-radius: 16px;
+    }
+
+    .ug-ny20__head {
+        padding: 24px 20px 22px;
+    }
+
+    .ug-ny20__title {
+        font-size: 24px;
+    }
+
+    .ug-ny20__lead {
+        font-size: 14px;
+    }
+
+    .ug-ny20__garland {
+        padding: 0 12px;
+    }
+
+    .ug-ny20__bulb:nth-child(n+11) {
+        display: none;
+    }
+
+    .ug-ny20__bulb:nth-child(10) { margin-top: -4px; }
+    .ug-ny20__bulb:nth-child(9) { margin-top: 0; }
+    .ug-ny20__bulb:nth-child(8) { margin-top: 3px; }
+
+    .ug-ny20__offers {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 10px 16px 0;
+    }
+
+    .ug-ny20__offer {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 12px;
+        padding: 14px 16px;
+    }
+
+    .ug-ny20__offer-top {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        flex-direction: column;
+        align-items: flex-end;
+        margin: 0;
+    }
+
+    .ug-ny20__offer-icon {
+        display: none;
+    }
+
+    .ug-ny20__offer-badge {
+        font-size: 26px;
+    }
+
+    .ug-ny20__offer-title {
+        grid-column: 1;
+        font-size: 17px;
+    }
+
+    .ug-ny20__offer-price {
+        grid-column: 1;
+    }
+
+    .ug-ny20__offer-price b {
+        font-size: 18px;
+    }
+
+    .ug-ny20__offer-text {
+        display: none;
+    }
+
+    .ug-ny20__offer-more {
+        grid-column: 1 / -1;
+        margin-top: 2px;
+        font-size: 13px;
+    }
+
+    .ug-ny20__note {
+        padding: 12px 16px 16px;
+    }
+}
