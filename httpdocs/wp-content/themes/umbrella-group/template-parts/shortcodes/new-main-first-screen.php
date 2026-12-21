@@ -124,6 +124,42 @@ class new_main_first_screen
                 'until' => '2026-12-31',
             ],
 
+            /* Акция «Товарный знак −20%» — оплата 21–31.12.2026, сам уходит после 31.12.
+               Иллюстрация — в теме, assets/img/tz-20-banner.webp (+ .png), 1100×905:
+               старая registraciya-tz-banner из uploads с «−20%» вместо «−15%». */
+            [
+                'sub_header' => 'Экспертное сопровождение бизнеса в Новосибирске',
+                'title' => 'Регистрация<br>товарного знака<span class="accent">&minus;20% <span class="accent-small">при&nbsp;оплате до&nbsp;31&nbsp;декабря</span></span>',
+                'descriptions' => [
+                    'Зафиксируйте цену уже сейчас: под ключ&nbsp;— 41&nbsp;600&nbsp;&#8381; вместо 52&nbsp;000&nbsp;&#8381;. Начать регистрацию можно в&nbsp;2027&nbsp;году, а&nbsp;с&nbsp;нового года цены вырастут.',
+                ],
+                'features' => [
+                    [
+                        'icon' => 'search',
+                        'title' => 'Проверим<br>обозначение',
+                        'text' => 'Убедимся, что ваш знак уникален',
+                    ],
+                    [
+                        'icon' => 'document',
+                        'title' => 'Подготовим<br>и подадим заявку',
+                        'text' => 'Соберём документы и направим в Роспатент',
+                    ],
+                    [
+                        'icon' => 'shield',
+                        'title' => 'Сопроводим<br>регистрацию',
+                        'text' => 'Контролируем процесс до получения свидетельства',
+                    ],
+                ],
+                'button_text' => 'Зафиксировать цену со скидкой',
+                'button_link' => '/akcii/registraciya-tovarnogo-znaka-skidka-20/',
+                'image' => '/wp-content/themes/umbrella-group/assets/img/tz-20-banner.png',
+                'image_webp' => '/wp-content/themes/umbrella-group/assets/img/tz-20-banner.webp',
+                'image_alt' => 'Свидетельство на товарный знак — скидка 20% на регистрацию',
+                'note' => 'Скидка действует при оплате услуги с&nbsp;21.12 по&nbsp;31.12.2026 включительно.',
+                'modifier' => 'promo-slide-tz20',
+                'until' => '2026-12-31',
+            ],
+
             /* Новость «Лицензия МЧС: госпошлины вырастут с 01.01.2027».
                'duration' — слайд висит дольше остальных (мс; у прочих AUTOPLAY_MS
                в main-first-screen-slider.js).
@@ -167,42 +203,6 @@ class new_main_first_screen
                 'duration' => 13000,
                 // h1 главной остаётся прежним: надзаголовок этого слайда — не про сайт.
                 'sub_header_is_h1' => false,
-            ],
-
-            /* Акция «Товарный знак −20%» — оплата 21–31.12.2026, сам уходит после 31.12.
-               Иллюстрация — в теме, assets/img/tz-20-banner.webp (+ .png), 1100×905:
-               старая registraciya-tz-banner из uploads с «−20%» вместо «−15%». */
-            [
-                'sub_header' => 'Экспертное сопровождение бизнеса в Новосибирске',
-                'title' => 'Регистрация<br>товарного знака<span class="accent">&minus;20% <span class="accent-small">при&nbsp;оплате до&nbsp;31&nbsp;декабря</span></span>',
-                'descriptions' => [
-                    'Зафиксируйте цену уже сейчас: под ключ&nbsp;— 41&nbsp;600&nbsp;&#8381; вместо 52&nbsp;000&nbsp;&#8381;. Начать регистрацию можно в&nbsp;2027&nbsp;году, а&nbsp;с&nbsp;нового года цены вырастут.',
-                ],
-                'features' => [
-                    [
-                        'icon' => 'search',
-                        'title' => 'Проверим<br>обозначение',
-                        'text' => 'Убедимся, что ваш знак уникален',
-                    ],
-                    [
-                        'icon' => 'document',
-                        'title' => 'Подготовим<br>и подадим заявку',
-                        'text' => 'Соберём документы и направим в Роспатент',
-                    ],
-                    [
-                        'icon' => 'shield',
-                        'title' => 'Сопроводим<br>регистрацию',
-                        'text' => 'Контролируем процесс до получения свидетельства',
-                    ],
-                ],
-                'button_text' => 'Зафиксировать цену со скидкой',
-                'button_link' => '/akcii/registraciya-tovarnogo-znaka-skidka-20/',
-                'image' => '/wp-content/themes/umbrella-group/assets/img/tz-20-banner.png',
-                'image_webp' => '/wp-content/themes/umbrella-group/assets/img/tz-20-banner.webp',
-                'image_alt' => 'Свидетельство на товарный знак — скидка 20% на регистрацию',
-                'note' => 'Скидка действует при оплате услуги с&nbsp;21.12 по&nbsp;31.12.2026 включительно.',
-                'modifier' => 'promo-slide-tz20',
-                'until' => '2026-12-31',
             ],
 
             /* Акция «−50% на первый месяц бухгалтерского обслуживания» — до 31.12.2026.
