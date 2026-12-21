@@ -2,7 +2,9 @@
 //
 // Окно [data-ny20-popup] (<dialog>) открывается через data-delay мс после load, если:
 //  - акции не кончились (data-until — страховка для страницы из кэша WP Rocket);
-//  - посетитель не закрывал окно и не переходил из него последние сутки (localStorage);
+//  - посетитель ещё не видел его в этот заход на сайт (sessionStorage: новый заход —
+//    новая вкладка или браузер — окно снова покажется; по страницам одного захода
+//    оно не повторяется). До 21.12.2026 было «раз в сутки» — Наташа попросила каждый заход;
 //  - не открыт другой лайтбокс (magnificPopup Flatsome, fancybox, другой <dialog>)
 //    и посетитель не печатает в поле формы.
 // Закрывается крестиком, кликом по подложке, Esc.
@@ -11,8 +13,7 @@
 (function () {
     'use strict';
 
-    var KEY = 'ug-ny20-popup-closed';
-    var DAY = 24 * 60 * 60 * 1000;
+    var KEY = 'ug-ny20-popup-shown';
 
     function expired(el) {
         var until = Date.parse(el.getAttribute('data-until') || '');
@@ -21,8 +22,7 @@
 
     function recentlyClosed() {
         try {
-            var t = Number(localStorage.getItem(KEY));
-            return t > 0 && Date.now() - t < DAY;
+            return sessionStorage.getItem(KEY) === '1';
         } catch (e) {
             return false;
         }
@@ -30,7 +30,7 @@
 
     function remember() {
         try {
-            localStorage.setItem(KEY, String(Date.now()));
+            sessionStorage.setItem(KEY, '1');
         } catch (e) { /* приватный режим — покажем ещё раз, не страшно */ }
     }
 
@@ -64,6 +64,7 @@
             }
             lastFocus = document.activeElement;
             dlg.showModal();
+            remember();
             document.documentElement.classList.add('ug-ny20-lock');
             dlg.focus();
         }
