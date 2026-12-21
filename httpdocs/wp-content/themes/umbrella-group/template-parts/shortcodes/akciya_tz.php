@@ -1,7 +1,8 @@
 <?php
 /**
- * Блоки страницы акции «Регистрация товарного знака со скидкой 15%»
- * (/akcii/registraciya-tovarnogo-znaka-skidka-15/).
+ * Блоки страницы акции «Регистрация товарного знака со скидкой 20%»
+ * (/akcii/registraciya-tovarnogo-znaka-skidka-20/), 21–31.12.2026.
+ * До 02.11.2026 здесь была акция −15% (/…-skidka-15/, редиректит сюда).
  *
  * Каждый блок — отдельный шорткод, в контенте записи они идут по порядку
  * сверху вниз. Тексты живут здесь, а не в админке: так же, как в остальных
@@ -22,17 +23,51 @@ class akciya_tz
         return <<<EOT
             <section class="akciya-tz-hero">
                 <div class="akciya-tz-hero__text">
-                    <div class="akciya-tz-hero__badge">Акция &minus;15%</div>
+                    <div class="akciya-tz-hero__badge">Акция &minus;20% до&nbsp;31&nbsp;декабря</div>
                     <h1 class="akciya-tz-hero__title">Ваш бренд работает<br>на вас.<span class="akciya-tz-hero__title-accent">А кому принадлежат<br>права на него?</span></h1>
-                    <p class="akciya-tz-hero__lead">Закрепите права на название и логотип. Проверим обозначение, подготовим заявку и сопроводим регистрацию в Роспатенте.</p>
+                    <p class="akciya-tz-hero__lead">Оплатите регистрацию товарного знака до&nbsp;31&nbsp;декабря и&nbsp;зафиксируйте цену со&nbsp;скидкой&nbsp;20%. Начать регистрацию можно уже в&nbsp;2027&nbsp;году.</p>
                 </div>
                 <div class="akciya-tz-hero__promo">
                     <p class="akciya-tz-hero__kicker">Надёжная правовая защита вашего бизнеса</p>
-                    <div class="akciya-tz-hero__discount">&minus;15%</div>
+                    <div class="akciya-tz-hero__discount">&minus;20%</div>
                     <p class="akciya-tz-hero__caption">на регистрацию товарного знака</p>
+                    <p class="akciya-tz-hero__price">Под ключ <b>41&nbsp;600&nbsp;&#8381;</b> <s>52&nbsp;000&nbsp;&#8381;</s></p>
                 </div>
             </section>
             EOT;
+    }
+
+    /** Условия акции: что и до какого дня нужно сделать, чтобы получить скидку. */
+    private function get_conditions()
+    {
+        return [
+            [
+                'title' => 'Оплата до&nbsp;31&nbsp;декабря',
+                'text' => 'Скидка 20% действует при оплате услуги с&nbsp;21 по&nbsp;31&nbsp;декабря 2026&nbsp;года включительно.',
+            ],
+            [
+                'title' => 'Старт в&nbsp;2027&nbsp;году',
+                'text' => 'Цена фиксируется в&nbsp;момент оплаты, а&nbsp;начать регистрацию можно уже в&nbsp;следующем году.',
+            ],
+            [
+                'title' => 'Под ключ&nbsp;— 41&nbsp;600&nbsp;&#8381;',
+                'text' => 'Вместо 52&nbsp;000&nbsp;&#8381;. С&nbsp;2027&nbsp;года цены на&nbsp;регистрацию товарного знака повышаются.',
+            ],
+        ];
+    }
+
+    /** Условия акции — тем же видом, что «Кому актуальна регистрация». */
+    public function render_conditions()
+    {
+        ug_enqueue_style('assets/css/blocks/akciya-tz.css');
+
+        return ug_render('akciya-section', [
+            'block'  => 'akciya-tz-audience',
+            'kicker' => 'Условия акции',
+            'title'  => 'Как получить скидку 20%',
+            'layout' => 'numbered',
+            'items'  => $this->get_conditions(),
+        ]);
     }
 
     /** Иконки карточек — инлайном, чтобы не заводить картинки в медиатеке. */
@@ -185,7 +220,7 @@ class akciya_tz
         ug_enqueue_style('assets/css/blocks/akciya-tz.css');
 
         $features = [
-            ['icon' => 'gift', 'text' => 'Выгодные условия<br>до конца акции'],
+            ['icon' => 'gift', 'text' => 'Скидка при оплате<br>до 31 декабря'],
             ['icon' => 'clock', 'text' => 'Профессиональное<br>сопровождение'],
             ['icon' => 'shield', 'text' => 'Надёжная правовая<br>защита'],
         ];
@@ -210,8 +245,8 @@ class akciya_tz
             <section class="akciya-tz-cta">
                 <div class="akciya-tz-cta__main">
                     <p class="akciya-tz-cta__kicker">Специальное предложение</p>
-                    <p class="akciya-tz-cta__title">Ваш бренд заслуживает защиты.<br>Регистрация со скидкой 15%</p>
-                    <a class="akciya-tz-cta__button" href="#calculate-price-contact-form-lightbox">Получить скидку 15% $arrow</a>
+                    <p class="akciya-tz-cta__title">Зафиксируйте цену до&nbsp;конца года.<br>Регистрация со скидкой 20%</p>
+                    <a class="akciya-tz-cta__button" href="#calculate-price-contact-form-lightbox">Получить скидку 20% $arrow</a>
                 </div>
                 <div class="akciya-tz-cta__features">
                     $features_html
@@ -258,8 +293,8 @@ function umbrella_akcii_contact_form($post_id = null)
     return $contact_form;
 }
 
-// [akciya_tz_hero], [akciya_tz_benefits], [akciya_tz_audience], [akciya_tz_steps], [akciya_tz_cta]
-foreach (['hero', 'benefits', 'audience', 'steps', 'cta'] as $akciya_tz_block) {
+// [akciya_tz_hero], [akciya_tz_conditions], [akciya_tz_benefits], [akciya_tz_audience], [akciya_tz_steps], [akciya_tz_cta]
+foreach (['hero', 'conditions', 'benefits', 'audience', 'steps', 'cta'] as $akciya_tz_block) {
     add_shortcode('akciya_tz_' . $akciya_tz_block, static fn($atts) => (new akciya_tz())->{'render_' . $akciya_tz_block}());
 }
 unset($akciya_tz_block);

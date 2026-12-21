@@ -89,6 +89,27 @@
     margin-top: 18px;
 }
 
+/* Цена «под ключ» со скидкой под подписью: новая — крупно, старая — зачёркнута. */
+.akciya-tz-hero__price {
+    font-family: Inter, sans-serif;
+    font-size: 14px;
+    line-height: 140%;
+    color: #707070;
+    margin: 14px 0 0;
+    white-space: nowrap;
+}
+
+.akciya-tz-hero__price b {
+    font-size: 22px;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin: 0 4px;
+}
+
+.akciya-tz-hero__price s {
+    color: #a0a0a0;
+}
+
 .akciya-tz-hero__discount {
     font-family: "PT Serif", sans-serif;
     font-size: 100px;
