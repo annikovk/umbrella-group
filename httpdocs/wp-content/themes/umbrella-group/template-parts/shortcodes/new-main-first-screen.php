@@ -168,6 +168,43 @@ class new_main_first_screen
                 'until' => '2026-12-31',
             ],
 
+            /* Акция «Ликвидация ООО −20%» (запись akcii 31683) — при оплате до 31.12.2026,
+               сам уходит после 31.12. Иллюстрация — в теме, assets/img/likv-20-banner.webp
+               (+ .png), 1280×780: registraciya-likvidaciya-banner из uploads с кругом «−20%».
+               Мелкая строка в заголовке — стилями .promo-slide-tz20. */
+            [
+                'sub_header' => 'Экспертное сопровождение бизнеса в Новосибирске',
+                'title' => 'Ликвидация<br>компании<span class="accent">&minus;20% <span class="accent-small">при&nbsp;оплате до&nbsp;31&nbsp;декабря</span></span>',
+                'descriptions' => [
+                    'Закройте ненужное ООО до&nbsp;конца года: под ключ&nbsp;— 36&nbsp;000&nbsp;&#8381; вместо 45&nbsp;000&nbsp;&#8381;. Пустая фирма стоит от&nbsp;100&nbsp;000&nbsp;&#8381; в&nbsp;год взносов за&nbsp;директора.',
+                ],
+                'features' => [
+                    [
+                        'icon' => 'document',
+                        'title' => 'Подготовим<br>документы',
+                        'text' => 'Решение, уведомления и ликвидационные балансы',
+                    ],
+                    [
+                        'icon' => 'shield',
+                        'title' => 'Без налоговой<br>и нотариуса',
+                        'text' => 'Подаём электронно, без госпошлины',
+                    ],
+                    [
+                        'icon' => 'shield-check',
+                        'title' => 'До листа<br>записи ЕГРЮЛ',
+                        'text' => 'Сопровождаем до исключения компании из реестра',
+                    ],
+                ],
+                'button_text' => 'Получить скидку 20%',
+                'button_link' => '/akcii/likvidaciya-skidka-20/',
+                'image' => '/wp-content/themes/umbrella-group/assets/img/likv-20-banner.png',
+                'image_webp' => '/wp-content/themes/umbrella-group/assets/img/likv-20-banner.webp',
+                'image_alt' => 'Документы ЕГРЮЛ, ноутбук и печать — скидка 20% на ликвидацию компании',
+                'note' => 'Скидка действует при оплате услуги до&nbsp;31.12.2026 включительно.',
+                'modifier' => 'promo-slide-tz20 promo-slide-likv20',
+                'until' => '2026-12-31',
+            ],
+
             /* Акция «−50% на первый месяц бухгалтерского обслуживания» — до 31.12.2026.
                Иллюстрация — в теме, assets/img/promo-50-banner.webp (+ .png запасным
                вариантом), прозрачный фон, 925×630; меняя картинку, обновить оба файла. */
