@@ -25,7 +25,7 @@
 defined('ABSPATH') || exit;
 
 const UG_BUH50_UNTIL = '2026-12-31';          // последний день акции, включительно
-const UG_BUH50_POPUP_PAGES = [26, 50];        // /services/bukhgalterskie-uslugi/ и …/obsluzhivanie/
+const UG_BUH50_POPUP_PAGES = [];              // было [26, 50]; окно снято 21.12.2026 по просьбе Наташи — там новогоднее promo_ny20.php
 const UG_BUH50_LANDING = '/akcii/buhgalterskoe-obsluzhivanie-skidka-50/'; // страница акции, «Подробнее» в окне
 const UG_BUH50_FORM = '#leave-request-contact-form-lightbox';
 const UG_BUH50_IMG = '/wp-content/themes/umbrella-group/assets/img/promo-50-banner';
@@ -126,7 +126,7 @@ add_shortcode('buh50_promo', static function (): string {
 /* ── всплывающее окно на странице бухгалтерских услуг ───────────────────── */
 
 add_action('wp', static function (): void {
-    if (is_admin() || !is_page(UG_BUH50_POPUP_PAGES) || !ug_buh50_active()) {
+    if (is_admin() || !UG_BUH50_POPUP_PAGES || !is_page(UG_BUH50_POPUP_PAGES) || !ug_buh50_active()) {
         return;
     }
     ug_enqueue_style('assets/css/blocks/promo_buh50.css');
