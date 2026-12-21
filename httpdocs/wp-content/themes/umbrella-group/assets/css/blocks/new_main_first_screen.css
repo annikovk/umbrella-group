@@ -779,3 +779,16 @@
     font-weight: 700;
     color: #EC1C23;
 }
+
+/* Слайд «Товарный знак −20%»: срок акции под «−20%» мельче, отдельной строкой. */
+.promo-slide-tz20 .main-banner-content .text-like-h1 .accent-small {
+    display: block;
+    font-size: 30px;
+    line-height: 1.2;
+}
+
+@media (max-width: 849px) {
+    .promo-slide-tz20 .main-banner-content .text-like-h1 .accent-small {
+        font-size: 16px;
+    }
+}

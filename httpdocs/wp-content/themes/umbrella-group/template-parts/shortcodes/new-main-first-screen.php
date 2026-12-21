@@ -137,7 +137,7 @@ class new_main_first_screen
                старая registraciya-tz-banner из uploads с «−20%» вместо «−15%». */
             [
                 'sub_header' => 'Экспертное сопровождение бизнеса в Новосибирске',
-                'title' => 'Регистрация<br>товарного знака<span class="accent">&minus;20% при&nbsp;оплате до&nbsp;31&nbsp;декабря</span>',
+                'title' => 'Регистрация<br>товарного знака<span class="accent">&minus;20% <span class="accent-small">при&nbsp;оплате до&nbsp;31&nbsp;декабря</span></span>',
                 'descriptions' => [
                     'Зафиксируйте цену уже сейчас: под ключ&nbsp;— 41&nbsp;600&nbsp;&#8381; вместо 52&nbsp;000&nbsp;&#8381;. Начать регистрацию можно в&nbsp;2027&nbsp;году, а&nbsp;с&nbsp;нового года цены вырастут.',
                 ],
@@ -164,6 +164,7 @@ class new_main_first_screen
                 'image_webp' => '/wp-content/themes/umbrella-group/assets/img/tz-20-banner.webp',
                 'image_alt' => 'Свидетельство на товарный знак — скидка 20% на регистрацию',
                 'note' => 'Скидка действует при оплате услуги с&nbsp;21.12 по&nbsp;31.12.2026 включительно.',
+                'modifier' => 'promo-slide-tz20',
                 'until' => '2026-12-31',
             ],
 
