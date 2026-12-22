@@ -79,6 +79,26 @@ function ug_akcii_title_html(string $title): string
 function ug_akcii_card_image(WP_Post $post): string
 {
     $alt = esc_attr(get_the_title($post));
+    // Своя картинка для списка /akcii/ (мета akcii_card_image = ID вложения, 3:2,
+    // главное по центру). Обложку записи не трогаем: она же фон плашки
+    // [akciya_block] на страницах услуг (у 9897 — на 23 страницах лицензирования).
+    $card = (int) get_post_meta($post->ID, 'akcii_card_image', true);
+    if ($card && wp_attachment_is_image($card)) {
+        // На десктопе колонка почти квадратная и края 3:2 срезаются; если главное
+        // не по центру — мета akcii_card_image_pos, например «90% 50%» (31683).
+        $pos = preg_replace('~[^0-9% .a-z]~', '', (string) get_post_meta($post->ID, 'akcii_card_image_pos', true));
+        $attr = [
+            'class' => 'uga-card__img',
+            'alt' => $alt,
+            'loading' => 'lazy',
+            'decoding' => 'async',
+            'sizes' => '(max-width: 600px) 100vw, 240px',
+        ];
+        if ($pos !== '') {
+            $attr['style'] = 'object-position:' . $pos;
+        }
+        return (string) wp_get_attachment_image($card, 'medium_large', false, $attr);
+    }
     if (has_post_thumbnail($post)) {
         return (string) get_the_post_thumbnail($post, 'medium', [
             'class' => 'uga-card__img',
