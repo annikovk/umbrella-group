@@ -56,9 +56,24 @@ document.addEventListener('DOMContentLoaded', function () {
     var zoomImg = zoom.querySelector('img');
     var lastCard = null;
 
+    // Листалка: у клиента несколько отзывов (.client-review__slides) — по кругу
+    function showReview(dialog, index) {
+        var slides = dialog.querySelectorAll('.client-review__slides > .client-review__body');
+        if (!slides.length) {
+            return;
+        }
+        index = (index + slides.length) % slides.length;
+        slides.forEach(function (slide, i) {
+            slide.hidden = i !== index;
+        });
+        dialog.querySelector('[data-current]').textContent = index + 1;
+        dialog.ugReview = index;
+    }
+
     function openReview(dialog, card) {
         lastCard = card || null;
         html.classList.add('client-review-open');
+        showReview(dialog, 0);
         dialog.showModal();
         dialog.scrollTop = 0;
         // Фокус — на окно, а не на крестик: иначе вокруг него рамка
@@ -89,16 +104,44 @@ document.addEventListener('DOMContentLoaded', function () {
                 dialog.close();
                 return;
             }
+            var step = e.target.closest('[data-step]');
+            if (step) {
+                showReview(dialog, dialog.ugReview + Number(step.dataset.step));
+                return;
+            }
             var z = e.target.closest('[data-zoom]');
             if (z) {
                 e.preventDefault();
                 zoomImg.src = z.getAttribute('href');
-                zoomImg.alt = (z.querySelector('img') || dialog.querySelector('.client-review__scan img')).alt;
+                zoomImg.alt = (z.querySelector('img') || z.parentElement.querySelector('.client-review__scan img')).alt;
                 zoom.showModal();
                 zoom.scrollTop = 0;
                 zoom.focus();
             }
         });
+        // Листать отзывы ещё стрелками клавиатуры и пальцем
+        if (dialog.querySelector('.client-review__slides')) {
+            var touch = null;
+            dialog.addEventListener('keydown', function (e) {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    showReview(dialog, dialog.ugReview + (e.key === 'ArrowLeft' ? -1 : 1));
+                }
+            });
+            dialog.addEventListener('touchstart', function (e) {
+                touch = e.touches.length === 1 ? e.touches[0] : null;
+            }, {passive: true});
+            dialog.addEventListener('touchend', function (e) {
+                if (!touch) {
+                    return;
+                }
+                var dx = e.changedTouches[0].clientX - touch.clientX;
+                var dy = e.changedTouches[0].clientY - touch.clientY;
+                touch = null;
+                if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) {
+                    showReview(dialog, dialog.ugReview + (dx > 0 ? -1 : 1));
+                }
+            }, {passive: true});
+        }
         // «Обсудить задачу» и таблетка-кнопка формы [data-ug-form] — форма из
         // шапки, лайтбокс Flatsome. Поверх <dialog> он не встанет: закрыть отзыв
         // и нажать ссылку шапки (как в cases_page.js). Capture и stopPropagation —

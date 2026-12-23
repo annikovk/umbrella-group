@@ -274,9 +274,9 @@ const UG_CLIENT_REVIEW_QUESTION = [
  *
  * @return array{full: string, preview: string, w: int, h: int}|null
  */
-function ug_client_tiles_scan(WP_Post $post): ?array
+function ug_client_tiles_scan(string $url): ?array
 {
-    $url = trim((string) get_post_meta($post->ID, 'umbrella_feedback_scan', true));
+    $url = trim($url);
     if ($url === '') {
         return null;
     }
@@ -294,6 +294,75 @@ function ug_client_tiles_scan(WP_Post $post): ?array
     }
     $preview = wp_get_attachment_image_src($id, 'medium_large') ?: $full;
     return ['full' => $full[0], 'preview' => $preview[0], 'w' => (int) $preview[1], 'h' => (int) $preview[2]];
+}
+
+/**
+ * Отзывы клиента: первый — отрывок, текст и скан записи; следующие — мета
+ * umbrella_client_more_reviews, список ['lead' => …, 'text' => …, 'scan' => адрес].
+ * Больше одного — в окне появляется листалка (Сибирская кошка: 2026 и прежний).
+ *
+ * @return list<array{lead: string, text: string, scan: string}>
+ */
+function ug_client_reviews(WP_Post $post): array
+{
+    $list = [[
+        'lead' => get_the_excerpt($post->ID),
+        'text' => (string) $post->post_content,
+        'scan' => (string) get_post_meta($post->ID, 'umbrella_feedback_scan', true),
+    ]];
+    $more = get_post_meta($post->ID, 'umbrella_client_more_reviews', true);
+    foreach (is_array($more) ? $more : [] as $review) {
+        $list[] = array_map('strval', $review) + ['lead' => '', 'text' => '', 'scan' => ''];
+    }
+    return $list;
+}
+
+/** Один отзыв в окне: текст слева, скан письма справа. */
+function ug_client_review_body(WP_Post $post, array $review, int $index, bool $many): string
+{
+    $lead = esc_html($review['lead']);
+    $text = wpautop($review['text']);
+    // Пустые абзацы-распорки (&nbsp;, у Автомаркета — экранированный &amp;nbsp;)
+    $text = (string) preg_replace('~<p>(?:\s|&nbsp;|&amp;nbsp;|<br\s*/?>)*</p>~u', '', $text);
+
+    $scan = ug_client_tiles_scan($review['scan']);
+    $aside = '';
+    if ($scan) {
+        $size = $scan['w'] ? ' width="' . $scan['w'] . '" height="' . $scan['h'] . '"' : '';
+        $full = esc_url($scan['full']);
+        $zoom = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20" stroke-linecap="round"/></svg>';
+        $aside = '<aside class="client-review__doc">'
+            . '<p class="client-review__doc-title">Благодарственное письмо</p>'
+            . '<a class="client-review__scan" href="' . $full . '" data-zoom aria-label="Благодарственное письмо — увеличить">'
+            . '<img class="ux-skip-lazy" src="' . esc_url($scan['preview']) . '"' . $size . ' loading="lazy" decoding="async" alt="' . esc_attr('Благодарственное письмо ' . $post->post_title) . '"></a>'
+            . '<a class="client-review__zoom" href="' . $full . '" data-zoom>' . $zoom . '<span>Увеличить документ</span></a>'
+            . '</aside>';
+    }
+
+    return '<div class="client-review__body' . ($scan ? '' : ' client-review__body--no-doc') . '"' . ($index ? ' hidden' : '') . '>'
+        . '<div class="client-review__main">'
+        . ($many ? '' : '<p class="client-review__label">Отзыв клиента</p>')
+        . '<blockquote class="client-review__quote">'
+        . '<p class="client-review__lead">' . $lead . '</p>'
+        . '<div class="client-review__text">' . $text . '</div>'
+        . '</blockquote>'
+        . '</div>'
+        . $aside
+        . '</div>';
+}
+
+/** Листалка отзывов клиента: «‹ 1 из 2 ›», переключает client_tiles.js. */
+function ug_client_review_nav(int $total): string
+{
+    $button = static fn(string $step, string $label, string $path) => '<button type="button" class="client-review__step" data-step="' . $step . '" aria-label="' . $label . '">'
+        . '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="' . $path . '" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+    return '<div class="client-review__bar">'
+        . '<p class="client-review__label">Отзывы клиента</p>'
+        . '<div class="client-review__nav">'
+        . $button('-1', 'Предыдущий отзыв', 'M15 5l-7 7 7 7')
+        . '<span class="client-review__count" aria-live="polite"><span data-current>1</span> из ' . $total . '</span>'
+        . $button('1', 'Следующий отзыв', 'M9 5l7 7-7 7')
+        . '</div></div>';
 }
 
 /**
@@ -350,43 +419,25 @@ function ug_client_review(WP_Post $post, string $id, array $services): string
         ? '<span class="client-review__meta">' . ($activity !== '' ? '<span class="client-review__activity">' . $activity . '</span>' : '') . $pills . '</span>'
         : '';
 
-    $lead = esc_html(get_the_excerpt($post->ID));
-    $text = wpautop((string) $post->post_content);
-    // Пустые абзацы-распорки (&nbsp;, у Автомаркета — экранированный &amp;nbsp;)
-    $text = (string) preg_replace('~<p>(?:\s|&nbsp;|&amp;nbsp;|<br\s*/?>)*</p>~u', '', $text);
-
-    $scan = ug_client_tiles_scan($post);
-    $aside = '';
-    if ($scan) {
-        $size = $scan['w'] ? ' width="' . $scan['w'] . '" height="' . $scan['h'] . '"' : '';
-        $full = esc_url($scan['full']);
-        $zoom = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 20 20" stroke-linecap="round"/></svg>';
-        $aside = '<aside class="client-review__doc">'
-            . '<p class="client-review__doc-title">Благодарственное письмо</p>'
-            . '<a class="client-review__scan" href="' . $full . '" data-zoom aria-label="Благодарственное письмо — увеличить">'
-            . '<img class="ux-skip-lazy" src="' . esc_url($scan['preview']) . '"' . $size . ' loading="lazy" decoding="async" alt="' . esc_attr('Благодарственное письмо ' . $post->post_title) . '"></a>'
-            . '<a class="client-review__zoom" href="' . $full . '" data-zoom>' . $zoom . '<span>Увеличить документ</span></a>'
-            . '</aside>';
+    $reviews = ug_client_reviews($post);
+    $many = count($reviews) > 1;
+    $bodies = '';
+    foreach ($reviews as $i => $review) {
+        $bodies .= ug_client_review_body($post, $review, $i, $many);
+    }
+    if ($many) {
+        $bodies = ug_client_review_nav(count($reviews)) . '<div class="client-review__slides">' . $bodies . '</div>';
     }
 
     $arrow = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4.5 12h15M14 6.5l5.5 5.5-5.5 5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-    return '<dialog class="client-review' . ($scan ? '' : ' client-review--no-doc') . '" id="' . esc_attr($id) . '" aria-labelledby="' . esc_attr($id) . '-title">'
+    return '<dialog class="client-review" id="' . esc_attr($id) . '" aria-labelledby="' . esc_attr($id) . '-title">'
         . '<div class="client-review__box" tabindex="-1">'
         . '<button type="button" class="client-review__close" data-close aria-label="Закрыть"></button>'
         . '<header class="client-review__head' . ($logo !== '' ? '' : ' client-review__head--no-logo') . '">' . $logo
         . '<span class="client-review__who"><span class="client-review__name" id="' . esc_attr($id) . '-title">' . $title . '</span>' . $meta . '</span>'
         . '</header>'
-        . '<div class="client-review__body">'
-        . '<div class="client-review__main">'
-        . '<p class="client-review__label">Отзыв клиента</p>'
-        . '<blockquote class="client-review__quote">'
-        . '<p class="client-review__lead">' . $lead . '</p>'
-        . '<div class="client-review__text">' . $text . '</div>'
-        . '</blockquote>'
-        . '</div>'
-        . $aside
-        . '</div>'
+        . $bodies
         . '<footer class="client-review__foot">'
         . '<p class="client-review__question">' . esc_html($question) . '</p>'
         . '<a href="#header-contact-form-lightbox" class="client-review__btn">Обсудить задачу' . $arrow . '</a>'
