@@ -47,6 +47,12 @@ add_filter('wpcf7_form_response_output', static function ($output, $class, $cont
  */
 const UG_CF7_RECAPTCHA_SOFT_FORMS = [31425];
 
+// Лендинг под рекламу (page-lp-tabak.php): клик платный, заявку с низкой оценкой не теряем.
+add_filter('ug_cf7_recaptcha_soft_forms', static function ($ids) {
+    $lp = get_posts(['post_type' => 'wpcf7_contact_form', 'title' => 'Лендинг: табачная лицензия', 'numberposts' => 1, 'fields' => 'ids']);
+    return array_merge((array) $ids, array_map('intval', $lp));
+});
+
 const UG_CF7_SPAM_MARK = '[проверьте: возможно спам] ';
 
 /** Пометка для писем текущей отправки: null — reCAPTCHA не спорила. */

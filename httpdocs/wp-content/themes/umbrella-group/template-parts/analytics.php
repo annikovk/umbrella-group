@@ -173,6 +173,9 @@ $ug_quizzes = [
 $ug_buh50_on = function_exists('ug_buh50_active') ? ug_buh50_active() : wp_date('Y-m-d') <= '2026-12-31';
 $ug_no_quiz  = $ug_buh50_on ? ['/services/bukhgalterskie-uslugi/obsluzhivanie/'] : [];
 
+// Лендинг под рекламу (page-lp-tabak.php) — своя проверка точки, квиз поверх не нужен.
+$ug_no_quiz[] = '/licenziya-tabak/';
+
 $ug_uri  = (string) ($_SERVER['REQUEST_URI'] ?? '');
 $ug_quiz = $ug_quizzes[$ug_uri] ?? null;
 if (in_array(ug_request_path(), $ug_no_quiz, true)) {

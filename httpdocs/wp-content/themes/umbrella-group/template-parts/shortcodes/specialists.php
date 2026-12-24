@@ -54,6 +54,11 @@ class specialists
     {
         $tiles = "";
         $posts = $this->get_specialists_posts($this->category);
+        // exclude="28717,…" — ID записей specialist, которых на этой странице не показываем
+        $exclude = wp_parse_id_list(is_array($this->atts) ? ($this->atts['exclude'] ?? '') : '');
+        if ($exclude) {
+            $posts = array_values(array_filter($posts, static fn($p): bool => !in_array((int) $p->ID, $exclude, true)));
+        }
         ug_prime_thumbnails($posts);
         foreach ($posts as $post) {
             $tiles .= $this->get_tile($post);
