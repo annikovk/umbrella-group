@@ -15,6 +15,10 @@
  * полосы tools/lane.sh — `TAXLAB_BASE=http://localhost:8092 tools/shot.mjs 1440`.
  * Полный URL в `--url` базу перекрывает.
  *
+ * Живой сайт — `TAXLAB_BASE=https://taxlab.ru`: без капчи, если в окружении есть
+ * TAXLAB_CHECK_KEY (CLAUDE.md, «Проверка живого сайта»). Заголовок уходит только
+ * на https://taxlab.ru, сторонним скриптам страницы — нет.
+ *
  * ⚠️ Почему pipe, а не WebSocket: встроенный WebSocket Node (undici) рвёт
  * соединение на входящем сообщении больше 4 МиБ (жёсткий
  * kDefaultMaxDecompressedSize в permessage-deflate), и делает это молча.
@@ -41,6 +45,8 @@ import { dirname } from "node:path";
 
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const STAND = (process.env.TAXLAB_BASE || "http://localhost:8088").replace(/\/+$/, "");
+const LIVE = "https://taxlab.ru";
+const CHECK_KEY = process.env.TAXLAB_CHECK_KEY || "";
 const UA_IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) " +
   "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
 
@@ -70,6 +76,7 @@ for (let i = 2; i < process.argv.length; i++) {
 if (!widths.length) die("не задана ни одна ширина: tools/shot.mjs 1440 [1920 390m …]");
 if (!opt.url) die("--url без значения");
 const url = opt.url.startsWith("http") ? opt.url : STAND + opt.url;
+const live = CHECK_KEY !== "" && new URL(url).origin === LIVE;
 
 // ── уборка за прошлыми прогонами ─────────────────────────────────────────────
 // Прогон, убитый по таймауту или Ctrl-C, оставляет хром с профилем в /tmp:
@@ -133,6 +140,7 @@ function connect(proc) {
   const out = proc.stdio[3], inp = proc.stdio[4];
   const waiting = new Map();
   const events = new Map();
+  const handlers = new Map();
   let id = 0, buf = [], closed = null;
   inp.on("data", (chunk) => {
     let start = 0, i;
@@ -146,6 +154,7 @@ function connect(proc) {
         msg.error ? fail(new Error(msg.error.message)) : ok(msg.result);
       } else if (msg.method) {
         (events.get(msg.method) || []).splice(0).forEach((fn) => fn(msg.params));
+        handlers.get(msg.method)?.(msg.params);
       }
     }
     if (start < chunk.length) buf.push(chunk.subarray(start));
@@ -175,7 +184,8 @@ function connect(proc) {
     list.push(ok);
     setTimeout(ok, ms);
   });
-  return { send, once };
+  const on = (method, fn) => handlers.set(method, fn);
+  return { send, once, on };
 }
 
 // ── прогон ───────────────────────────────────────────────────────────────────
@@ -186,7 +196,9 @@ async function main() {
   // Стенд проверяем до запуска браузера. Иначе на потушенном docker'е или в
   // опечатке слага получается PNG страницы ошибки — и выглядит он как обычный
   // снимок, то есть врёт молча.
-  const probe = await fetch(url).catch((e) => die(`стенд не отвечает (${url}): ${e.message}`));
+  const probe = await fetch(url, {
+    headers: live ? { "X-Taxlab-Check": CHECK_KEY } : {},
+  }).catch((e) => die(`стенд не отвечает (${url}): ${e.message}`));
   probe.body?.cancel();
   // --expect 404 — для снимка страницы «не найдено»: тогда врёт как раз 200.
   if (opt.expect ? probe.status !== opt.expect : probe.status >= 400) {
@@ -198,6 +210,19 @@ async function main() {
   const { sessionId } = await cdp.send("Target.attachToTarget", { targetId, flatten: true });
   const call = (m, p) => cdp.send(m, p, sessionId);
   await call("Page.enable");
+
+  // Секрет — только запросам на LIVE: Network.setExtraHTTPHeaders разослал бы
+  // его и Метрике, и Google. На редирект CDP этот заголовок не переносит.
+  if (live) {
+    cdp.on("Fetch.requestPaused", ({ requestId, request }) => {
+      const headers = Object.entries(request.headers).map(([name, value]) => ({ name, value }));
+      if (new URL(request.url).origin === LIVE) {
+        headers.push({ name: "X-Taxlab-Check", value: CHECK_KEY });
+      }
+      call("Fetch.continueRequest", { requestId, headers }).catch(() => {});
+    });
+    await call("Fetch.enable", { patterns: [{ urlPattern: `${LIVE}/*` }] });
+  }
 
   for (const { w, mobile } of widths) {
     await call("Emulation.setDeviceMetricsOverride", {

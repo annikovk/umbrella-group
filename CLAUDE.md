@@ -72,6 +72,39 @@ tools/shot.mjs --url /services/... --out /tmp/A- 1280 1440 1600 1920 390m
 qoopler по замеру ни при чём). Сессия 7 сентября потеряла на этом 19 минут в таймаутах Bash и
 слепых `sleep`. Полный разбор — в шапке `tools/shot.mjs`.
 
+## Проверка живого сайта (без капчи)
+
+На входе живого сайта стоит антибот `protect918` с капчей-картинкой, в формах —
+reCAPTCHA/SmartCaptcha. Свои проверки проходят по секретному заголовку
+`X-Taxlab-Check`; значение — в переменной окружения `TAXLAB_CHECK_KEY` (env агента
+Эдик), на сервере — константа `UG_CHECK_SECRET` в `wp-config.php`. Не печатай его
+и не клади в git: репозиторий публичный.
+
+```bash
+curl -s -A 'Mozilla/5.0 (Macintosh) Chrome/143' -H 'Accept-Language: ru' \
+  -H "X-Taxlab-Check: $TAXLAB_CHECK_KEY" https://taxlab.ru/price/
+TAXLAB_BASE=https://taxlab.ru tools/shot.mjs --url /price/ 1440 390m
+```
+
+```js
+// playwright: только на свой хост, НЕ extraHTTPHeaders — тот шлёт секрет и Метрике, и Google
+await context.route((u) => u.origin === 'https://taxlab.ru', (route) => route.continue({
+  headers: { ...route.request().headers(),
+    'x-taxlab-check': process.env.TAXLAB_CHECK_KEY,
+    'x-taxlab-check-mail': 'skip' },
+}));
+```
+
+- **Заявки уходят живым менеджерам.** Проверяя формы, шли второй заголовок
+  `X-Taxlab-Check-Mail: skip`: форма отвечает «Спасибо…», письма нет, заявка остаётся
+  в Flamingo. Имя — «ТЕСТ, проверка сайта». Само письмо так не проверяется.
+- **Снимается только капча.** Блок-правила антибота действуют: без `Accept-Language`
+  или User-Agent будет «Sorry, your request has been denied» с кодом 200 — смотри на
+  содержимое, а не на код. Стоп-слова и проверка полей тоже остаются.
+- Устройство — `inc/check-gate.php` темы. Включают его `wp-config.php` (вокруг
+  подключения антибота) и `protect918/data/code.php`; обоих в git нет. Выключить —
+  очистить `UG_CHECK_SECRET`.
+
 ## Что попадает в git, а что нет
 
 В репозитории — только код, который писали руками:

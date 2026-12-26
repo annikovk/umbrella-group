@@ -43,3 +43,6 @@ require __DIR__ . '/rekvizity.php';
 require __DIR__ . '/leadmagnet.php';
 require __DIR__ . '/post-service-cta.php';
 require __DIR__ . '/support365.php';
+// wp-config.php мог подключить его раньше — до антибота.
+require_once __DIR__ . '/check-gate.php';
+ug_check_register_hooks();
